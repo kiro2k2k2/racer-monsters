@@ -406,7 +406,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0xa8e6e2);
 scene.fog=new THREE.Fog(0xa8e6e2,24,52);
-var camera=new THREE.PerspectiveCamera(34,1,.1,120);
+var GFOV=44,camera=new THREE.PerspectiveCamera(GFOV,1,.1,120);
 scene.add(new THREE.HemisphereLight(0xffffff,0x6fb27a,.62));
 var sun=new THREE.DirectionalLight(0xfff0c8,.8);
 sun.position.set(5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
@@ -1115,12 +1115,12 @@ function newRec(born){
   var seed=Math.floor(Math.random()*1e9),al=born==='light'?25+Math.random()*6:born==='dark'?-25-Math.random()*6:(Math.random()-.5)*8;
   return{id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e4),seed:seed,name:genName(seed),born:born,align:Math.round(al*10)/10,love:0,souls:{},equip:{},stats:{run:1,climb:1,swim:1,fly:1,stamina:1},dna:{}};
 }
-function freshState(){return{fruits:{apple:3},stock:null,unlocked:1,v:2,monsters:[newRec('basic')],sel:0,eggs:{basic:2,light:1,dark:1},mats:{},coins:20,run:null,bossFirst:{},keys:{nitro:'Shift',dash:'Space'},opts:{music:.5,sfx:.8,cheats:false}}}
+function freshState(){return{specialGot:{},fruits:{apple:3},stock:null,unlocked:1,v:2,monsters:[newRec('basic')],sel:0,eggs:{basic:2,light:1,dark:1},mats:{},coins:20,run:null,bossFirst:{},keys:{nitro:'Shift',dash:'Space'},opts:{music:.5,sfx:.8,cheats:false}}}
 function norm(s){
   if(!s||!Array.isArray(s.monsters)||!s.monsters.length)return null;
   var ok=s.monsters.every(function(m){return m&&typeof m.seed==='number'&&m.stats});if(!ok)return null;
   s.monsters.forEach(function(m){m.dna=m.dna||{};m.align=+m.align||0;['run','climb','swim','fly','stamina'].forEach(function(k){if(typeof m.stats[k]!=='number')m.stats[k]=1})});
-  s.eggs=s.eggs||{basic:0,light:0,dark:0};s.fruits=s.fruits||{};s.monsters.forEach(function(m){m.love=+m.love||0;syncSouls(m)});s.mats=s.mats||{};s.coins=s.coins||0;s.bossFirst=s.bossFirst||{};s.unlocked=s.unlocked||1;s.keys=s.keys||{nitro:'Shift',dash:'Space'};s.opts=Object.assign({music:.5,sfx:.8,cheats:false},s.opts||{});s.sel=clamp(s.sel|0,0,s.monsters.length-1);s.v=2;
+  s.eggs=s.eggs||{basic:0,light:0,dark:0};s.fruits=s.fruits||{};s.specialGot=s.specialGot||{};s.monsters.forEach(function(m){m.love=+m.love||0;syncSouls(m)});s.mats=s.mats||{};s.coins=s.coins||0;s.bossFirst=s.bossFirst||{};s.unlocked=s.unlocked||1;s.keys=s.keys||{nitro:'Shift',dash:'Space'};s.opts=Object.assign({music:.5,sfx:.8,cheats:false},s.opts||{});s.sel=clamp(s.sel|0,0,s.monsters.length-1);s.v=2;
   return s;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}try{hot&&hot.snapshot&&hot.snapshot(function(){return state})}catch(e){}}
@@ -1384,6 +1384,39 @@ function jingle(kind){
   }
 }
 function whoosh(d,v,freq){if(!AU.ctx)return;try{noiseHit(AU.ctx.currentTime,d,v,freq||1200,.7,AU.sg)}catch(e){}}
+/* ---------- race sound effects (cute, light, procedural) ---------- */
+function sfxDest(vol,pan){
+  var c=AU.ctx,g=c.createGain();g.gain.value=vol;
+  if(c.createStereoPanner){var p=c.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan||0));g.connect(p);p.connect(AU.sg)}else g.connect(AU.sg);
+  return g;
+}
+function pt(freq,dur,type,vol,dest,o){
+  o=o||{};var c=AU.ctx,t=c.currentTime+(o.at||0),osc=c.createOscillator(),g=c.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,t);
+  if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  osc.connect(g);g.connect(dest);osc.start(t);osc.stop(t+dur+.03);
+}
+function sweepNoise(f0,f1,dur,vol,dest,q,at){
+  var c=AU.ctx,t=c.currentTime+(at||0),src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=AU.noise;fl.type='bandpass';fl.Q.value=q||1.2;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  src.connect(fl);fl.connect(g);g.connect(dest);src.start(t,Math.random()*.5);src.stop(t+dur+.03);
+}
+var STEPFLIP=0;
+function raceSfx(kind,vol,pan){
+  if(!AU.ctx||vol<.01)return;
+  try{
+    var d=sfxDest(vol,(kind==='peep'||kind==='go')?0:pan),c=AU.ctx;
+    if(kind==='run'){STEPFLIP^=1;var f=STEPFLIP?240:300;pt(f,.07,'sine',.5,d,{to:f*.55});noiseHit(c.currentTime,.035,.18,2400,1.4,d);pt(f*3.2,.03,'triangle',.08,d)}
+    else if(kind==='climb'){STEPFLIP^=1;noiseHit(c.currentTime,.06,.22,3200,2,d);pt(STEPFLIP?560:480,.05,'triangle',.22,d,{to:380});pt(1300,.02,'square',.04,d,{at:.04})}
+    else if(kind==='swim'){sweepNoise(500,1100,.16,.3,d,.9);pt(420,.09,'sine',.3,d,{to:900});if(Math.random()<.6)pt(560,.07,'sine',.2,d,{to:1200,at:.07})}
+    else if(kind==='fly'){sweepNoise(500,1400,.2,.32,d,.8);pt(430,.14,'triangle',.2,d,{to:260});pt(900,.06,'sine',.06,d,{at:.02})}
+    else if(kind==='nitro'){sweepNoise(1200,2600,.2,.3,d,.7);pt(300,.2,'sine',.12,d,{to:720})}
+    else if(kind==='dash'){sweepNoise(700,3400,.32,.5,d,.9);pt(700,.16,'triangle',.25,d,{to:1500});pt(1500,.1,'sine',.12,d,{to:2300,at:.1})}
+    else if(kind==='peep'){pt(pan||880,.14,'sine',.9,d,{to:(pan||880)*1.18});pt((pan||880)*2,.1,'triangle',.18,d)}
+    else if(kind==='go'){[1047,1319,1568,2093].forEach(function(f,i){pt(f,.16,'triangle',.5,d,{at:i*.07});pt(f*2,.1,'sine',.1,d,{at:i*.07})});pt(500,.25,'sine',.35,d,{to:1100});sweepNoise(1500,5000,.35,.35,d,.8)}
+  }catch(e){}
+}
 function chime(notes){notes.forEach(function(n,i){setTimeout(function(){blip(n,.16,'triangle',.05)},i*90)})}
 function applyCheats(){app.classList.toggle('cheats',!!opts().cheats)}
 function openOptions(){
@@ -1416,20 +1449,20 @@ function openCodex(){
   ['green','blue','purple'].forEach(function(r){RELICS.filter(function(x){return x.r===r}).forEach(function(R){h+='<li><i class="ic">'+relicIcon(r,3)+'</i><span><b>'+R.n+'</b> <em>'+(r==='green'?'common':r==='blue'?'rare':'epic')+'</em><br>'+R.d+'</span></li>'})});
   h+='</ul><h3 class="cdh">Fruit <small>(shop, feed to raise love)</small></h3><ul class="cdl">';
   FRUITS.forEach(function(f){h+='<li><i class="ic">'+fruitIcon(f,3)+'</i><span><b>'+f.n+'</b> <em>tier '+f.tier+' · '+f.price+' coins</em><br>+'+f.love+' love</span></li>'});
-  h+='<li><i class="ic">'+fruitIcon(DBALL,3)+'</i><span><b>Dragon Ball</b> <em>legendary</em><br>Dropped by the Namek boss. +5 to run, climb, swim and fly. No love.</span></li></ul>';
+  h+='<li><i class="ic">'+fruitIcon(STAFF,3)+'</i><span><b>Monkey King Staff</b> <em>legendary</em><br>Noob Island boss, when you finish 1st. +5 Run. No love.</span></li><li><i class="ic">'+fruitIcon(DBALL,3)+'</i><span><b>Dragon Ball</b> <em>legendary</em><br>Namek boss, when you finish 1st. +5 to run, climb, swim and fly. No love.</span></li><li><i class="ic">'+fruitIcon(MOONST,3)+'</i><span><b>Moonstone</b> <em>legendary</em><br>Moon boss, when you finish 1st. +10 Fly. No love.</span></li></ul>';
   h+='<h3 class="cdh">Love and hate</h3><ul class="cdl"><li><i class="ic">'+brokenIcon(3)+'</i><span>Love goes from -100 to 100. Every 10 hate makes the dash cooldown 5% longer. Slapping your monster costs 5 love. A lost race costs 1 love and losing the whole world costs 2 more. Nothing else lowers it. At -40 a purple broken heart floats above your monster, at -50 a purple aura surrounds it.</span></li><li><i class="ic">'+heartIcon(3)+'</i><span>A small see-through heart floats above the head from 40 love, and a bigger one from 80. Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
   h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
   h+='<h3 class="cdh">Animal DNA <small>(race rewards)</small></h3><ul class="cdl">';
   Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i class="ic">'+dnaIcon(k,3)+'</i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Dropped by every boss win. +1 stamina = +1 second of nitro (stamina max 8 = 10 seconds).':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
   h+='</ul><h3 class="cdh">Animal Souls <small>(Soul Link: every 10 points = 1 Soul, max 5)</small></h3><ul class="cdl">';
-  SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+'</b> <em>'+soulReq(id)+' at '+(S.step||10)+(S.req.length>1?' each':'')+'</em><br>'+SLOTS.filter(function(k){return S.parts[k]}).map(function(k){return SLOTN[k]+': '+S.parts[k][0]}).join(' · ')+'</span></li>'});
+  SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+' Soul</b> <em>'+S.tier+'</em><br>Needs '+soulReq(id)+' at '+(S.step||10)+(S.req.length>1?' each':'')+' per Soul, up to 5.</span></li>'});
   h+='</ul>';
   box.innerHTML=h;openModal('Item codex',box,[{l:'Close',go:1}],true);
 }
 $('codexbtn').addEventListener('click',openCodex);
 
 /* ---------- camera and input ---------- */
-var cam={az:.35,pol:1.3,dist:8.6},target=new V3(0,1.25,0),pointer=new THREE.Vector2(),drag=null;
+var cam={az:.35,pol:1.12,dist:18},target=new V3(0,1.25,0),pointer=new THREE.Vector2(),drag=null;
 function placeCam(){
   var d=cam.dist*Math.max(1,1.2/camera.aspect);
   camera.position.set(target.x+d*Math.sin(cam.pol)*Math.sin(cam.az),target.y+d*Math.cos(cam.pol),target.z+d*Math.sin(cam.pol)*Math.cos(cam.az));camera.lookAt(target);
@@ -1448,7 +1481,7 @@ canvas.addEventListener('pointerup',function(e){
 });
 canvas.addEventListener('pointerleave',function(){pointer.set(0,0)});
 canvas.addEventListener('dblclick',function(){if(R){R.az=0;R.el=.1;R.zoom=1}});
-canvas.addEventListener('wheel',function(e){e.preventDefault();if(R){R.zoom=clamp(R.zoom*Math.exp(e.deltaY*.0012),.45,2.4);return}cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.001),4.5,12);placeCam()},{passive:false});
+canvas.addEventListener('wheel',function(e){e.preventDefault();if(R){R.zoom=clamp(R.zoom*Math.exp(e.deltaY*.0012),.45,2.4);return}cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.001),5,28);placeCam()},{passive:false});
 var ray=new THREE.Raycaster(),EMOTES=['hop','wave','spin','dance','cheer','sleepy','shy','flex','laugh','backflip'],lastEmote='';
 function clickMonster(e){
   if(!cur||busy)return;var r=canvas.getBoundingClientRect();
@@ -1474,6 +1507,11 @@ var FRUITS=[
 var FRUIT_BY={};FRUITS.forEach(function(f,i){f.tier=i+1;FRUIT_BY[f.id]=f});
 var DBALL={id:'dragonball',n:'Dragon Ball',price:0,love:0,tier:'*',col:0xff9a1a,pal:{b:'#ff9a1a',h:'#ffd08a',r:'#e0301e'},g:['....oooo....','..oobbbboo..','.obhhbbbbbo.','obhbbrrbbbbo','obbbrrrrbbbo','obrrrrrrrrbo','obbrrrrrrbbo','obbbrrrrbbbo','obbrrbbrrbbo','.obrbbbbrbo.','..oobbbboo..','....oooo....']};
 FRUIT_BY.dragonball=DBALL;
+var STAFF={id:'monkeystaff',n:'Monkey King Staff',price:0,love:0,tier:'*',col:0xd9402b,pal:{r:'#d9402b',y:'#ffc83d'},g:['.........oo.','........oyyo','.......orro.','......orro..','.....oyyo...','....orro....','...orro.....','..oyyo......','.orro.......','oyyo........','.oo.........','............']};
+var MOONST={id:'moonstone',n:'Moonstone',price:0,love:0,tier:'*',col:0xbfe6ff,pal:{b:'#bfe6ff',h:'#ffffff',d:'#7aa8d8'},g:['....oooo....','..oobbbboo..','.obhhbbbbbo.','obhbbbbbbbbo','obhbbbbbbdbo','obbbbbbbbddo','obbbbbbbdddo','.obbbbddddo.','.obbbbbddbo.','..oobbbboo..','....oooo....','............']};
+FRUIT_BY.monkeystaff=STAFF;FRUIT_BY.moonstone=MOONST;
+var SPECIAL={dragonball:{run:5,climb:5,swim:5,fly:5},monkeystaff:{run:5},moonstone:{fly:10}},SPECIAL_W={1:'monkeystaff',2:'dragonball',3:'moonstone'};
+function specialLabel(id){var sp=SPECIAL[id];return Object.keys(sp).map(function(k){return'+'+sp[k]+' '+STATN[k]}).join(', ')}
 var SHOPEGG={egg_light:{id:'egg_light',n:'Light Egg',egg:'light',price:100,note:'Hatches a positive monster',pal:{b:'#fff3b0',h:'#ffffff',s:'#ffd23f'}},egg_dark:{id:'egg_dark',n:'Dark Egg',egg:'dark',price:100,note:'Hatches a negative monster',pal:{b:'#7a49a8',h:'#b088e0',s:'#2b1640'}}};
 var EGGICON=['....oooo....','...obbbbo...','..obhbbbbo..','..obhbbbbo..','.obbbbbbbbo.','.obbsbbsbbo.','.obbbbbbbbo.','.obbbsbbbbo.','..obbbbbbo..','..oobbbboo..','....oooo....','............'];
 function rollEggStock(){state.stock.egg_light=Math.random()<.55?rint(1,2):0;state.stock.egg_dark=Math.random()<.55?rint(1,2):0}
@@ -1506,11 +1544,11 @@ function brokenIcon(px){return iconGrid(BROKEN,{k:'#1d2b2a',w:'#8a4fd8'},px)}
 function heartIcon(px){return iconGrid(ICONS.rest,{k:'#1d2b2a',w:'#ff6f9c'},px)}
 function renderBasket(){
   var ul=$('basket');ul.innerHTML='';var any=false;
-  FRUITS.concat([DBALL]).forEach(function(f){
+  FRUITS.concat([DBALL,STAFF,MOONST]).forEach(function(f){
     var n=state.fruits[f.id]||0;if(!n)return;any=true;
     var li=document.createElement('li');li.dataset.fruit=f.id;
     li.innerHTML=fruitIcon(f,3)+'<span class="fn"><b></b><small></small></span><span class="fc"></span><button type="button" data-fruitfeed="'+f.id+'">Feed</button>';
-    li.querySelector('b').textContent=f.n;li.querySelector('small').textContent=f.id==='dragonball'?'Legendary · +5 to run, climb, swim, fly':'Tier '+f.tier+' · +'+f.love+' love';li.querySelector('.fc').textContent='x'+n;
+    li.querySelector('b').textContent=f.n;li.querySelector('small').textContent=SPECIAL[f.id]?'Legendary · '+specialLabel(f.id):'Tier '+f.tier+' · +'+f.love+' love';li.querySelector('.fc').textContent='x'+n;
     li.querySelector('button').setAttribute('aria-label','Feed '+f.n+' to your monster, '+n+' owned');
     ul.appendChild(li);
   });
@@ -1582,7 +1620,9 @@ window.addEventListener('pointercancel',function(){if(fdrag){fdrag.g.remove();fd
 function makeFruit3D(f){
   var g=new THREE.Group(),i;
   function add(geo,c,sc,p){var m=mesh(geo,std(c),sc,p);g.add(m);return m}
-  if(f.id==='dragonball'){var db=add(G.ico2,0xff9a1a,[.32,.32,.32]);db.material.emissive=new THREE.Color(0xff6a00);db.material.emissiveIntensity=.45;add(G.ico2,0xe0301e,[.08,.08,.03],[0,0,.3]);add(G.ico2,0xe0301e,[.05,.05,.03],[-.1,-.04,.29]);add(G.ico2,0xe0301e,[.05,.05,.03],[.1,-.04,.29])}
+  if(f.id==='monkeystaff'){var sh=add(G.cyl,0xd9402b,[.045,.62,.045]);sh.rotation.z=.6;var c1=add(G.cyl,0xffc83d,[.07,.11,.07],[.3,.3,0]);c1.rotation.z=.6;var c2=add(G.cyl,0xffc83d,[.07,.11,.07],[-.3,-.3,0]);c2.rotation.z=.6;add(G.ico2,0xffc83d,[.07,.07,.07],[.38,.38,0])}
+  else if(f.id==='moonstone'){var ms=add(G.ico2,0xbfe6ff,[.32,.32,.32]);ms.material.emissive=new THREE.Color(0x9fd8ff);ms.material.emissiveIntensity=.55;add(G.ico2,0xffffff,[.09,.09,.05],[-.12,.12,.28])}
+  else if(f.id==='dragonball'){var db=add(G.ico2,0xff9a1a,[.32,.32,.32]);db.material.emissive=new THREE.Color(0xff6a00);db.material.emissiveIntensity=.45;add(G.ico2,0xe0301e,[.08,.08,.03],[0,0,.3]);add(G.ico2,0xe0301e,[.05,.05,.03],[-.1,-.04,.29]);add(G.ico2,0xe0301e,[.05,.05,.03],[.1,-.04,.29])}
   else if(f.id==='banana'){var t=add(new THREE.TorusGeometry(.32,.09,5,9,Math.PI*.8),0xffd93a);t.rotation.z=Math.PI*.6}
   else if(f.id==='strawberry'){var c=add(new THREE.ConeGeometry(.24,.45,6),0xe8445a);c.rotation.x=Math.PI;add(G.ico2,0x3fbf6a,[.18,.07,.18],[0,.24,0])}
   else if(f.id==='grapes'){for(i=0;i<7;i++)add(G.ico2,0x8a5ad0,[.12,.12,.12],[((i%3)-1)*.14,.15-Math.floor(i/3)*.14,(i%2?.05:-.05)]);add(G.cyl,0x7a4a21,[.015,.1,.015],[0,.3,0])}
@@ -1613,10 +1653,10 @@ function stepFruit(dt){
   }
   if(!j.applied&&j.t>.3){
     j.applied=true;var r=cur.rec,old=r.love||0;r.love=Math.min(100,old+j.f.love);if(old<0&&r.love>=0)toast(r.name+' forgives you a little.');
-    if(j.f.id==='dragonball'){
-      ['run','climb','swim','fly'].forEach(function(k){r.stats[k]=Math.round((r.stats[k]+5)*10)/10});
-      burst(cur.headWorld(),[0xffd93a,0xff9a1a,0xffffff],40,3.2,{g:1,life:1.3,size:1.3});chime([523,659,784,1047,1319,1568]);
-      if(!afterStats())toast(r.name+' ate the Dragon Ball! +5 Run, Climb, Swim and Fly');
+    if(SPECIAL[j.f.id]){
+      var spv=SPECIAL[j.f.id];Object.keys(spv).forEach(function(k){r.stats[k]=Math.round((r.stats[k]+spv[k])*10)/10});
+      burst(cur.headWorld(),[j.f.col,0xffd93a,0xffffff],40,3.2,{g:1,life:1.3,size:1.3});chime([523,659,784,1047,1319,1568]);
+      if(!afterStats())toast(r.name+' ate the '+j.f.n+'! '+specialLabel(j.f.id));
       renderPanel();save();j.applied=true;return;
     }
     var hv=cur.headWorld();for(var i=0;i<7;i++)spawnHeart(hv.clone().add(new V3((Math.random()-.5)*1.6,.6+Math.random()*1.2,(Math.random()-.5)*1.2)),.3);
@@ -1631,6 +1671,41 @@ function stepFruit(dt){
 /* ---------- jobs: hatch, swap, feed ---------- */
 var cur=null,job=null,flash=$('flash');
 function showFlash(){if(reduce)return;flash.style.transition='none';flash.style.opacity='.6';requestAnimationFrame(function(){requestAnimationFrame(function(){flash.style.transition='opacity .6s ease-out';flash.style.opacity='0'})})}
+/* ---------- garden pets: your other monsters wander, play and dance in the background ---------- */
+var pets=[],petKey='',petPtr=new THREE.Vector2(0,0),PET_EMOTES=['dance','dance','cheer','spin','laugh','flex','backflip'];
+function petPick(p){for(var k=0;k<4;k++){var a=Math.random()*Math.PI*2,r=3.3+Math.random()*1.5;p.tx=Math.cos(a)*r;p.tz=Math.sin(a)*r;if(p.tz<2.2)break}}
+function rebuildPets(){
+  pets.forEach(function(p){p.m.dispose()});pets=[];
+  if(!cur)return;
+  state.monsters.forEach(function(rec,i){
+    if(rec===cur.rec)return;
+    var m=createMonster(rec),q0={};petPick(q0);m.root.userData.sc=.72;m.root.position.set(q0.tx,PED,q0.tz);world.add(m.root);
+    var p={m:m,mode:'idle',t:Math.random()*2.5,tx:0,tz:0,hopT:0};petPick(p);pets.push(p);
+  });
+}
+function stepPets(dt){
+  if(!cur)return;
+  var key=cur.rec.id+'|'+state.monsters.map(function(r){return r.id}).join(',');
+  if(key!==petKey&&!(job&&(job.kind==='swap'||job.kind==='hatch'))){petKey=key;rebuildPets()}
+  pets.forEach(function(p){
+    var m=p.m,rt=m.root;m.update(T,dt,petPtr);
+    p.t-=dt;
+    if(p.mode==='idle'){
+      if(!m.emoting())rt.rotation.y=Math.atan2(camera.position.x-rt.position.x,camera.position.z-rt.position.z);
+      if(p.t<=0){var q=Math.random();
+        if(q<.55){p.mode='walk';petPick(p);p.t=8}
+        else if(q<.8){m.emote(pickOf(PET_EMOTES));p.t=2.8+Math.random()*1.5}
+        else if(q<.9){m.emote('wave');p.t=2+Math.random()}
+        else p.t=1.5+Math.random()*2}
+    }else{
+      var dx=p.tx-rt.position.x,dz=p.tz-rt.position.z,d=Math.sqrt(dx*dx+dz*dz);
+      if(d<.2||p.t<=0){p.mode='idle';p.t=1+Math.random()*2;return}
+      var sp=.9,st=Math.min(d,sp*dt);rt.position.x+=dx/d*st;rt.position.z+=dz/d*st;
+      rt.rotation.y=Math.atan2(dx,dz);
+      p.hopT-=dt;if(p.hopT<=0){p.hopT=.32;m.hop()}
+    }
+  });
+}
 function mountMonster(rec,scale){cur=createMonster(rec);cur.root.userData.sc=scale;cur.root.position.set(0,PED,0);world.add(cur.root)}
 function startSwap(rec){busy=true;setButtons();job={kind:'swap',rec:rec,t:0,phase:cur?'leave':'appear',started:false}}
 function askHatch(type){
@@ -2024,10 +2099,10 @@ function rewardsFor(res){
     out.mats.push({k:LEAN_DNA[t],tier:tier,n:1});
   }
   out.coins=Math.round(coins*(W===3?2:W===2?1.5:1));
-  if(rank===1&&!res.node.mini&&Math.random()<.5){var have=state.run.relics||[],rr0=Math.random(),rar=rr0<.7?'green':rr0<.94?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0});
+  if(rank<=3&&!res.node.mini&&Math.random()<[0,.3,.2,.1][rank]){var have=state.run.relics||[],rr0=Math.random(),rar=rr0<.7?'green':rr0<.94?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0});
     if(!pl.length)pl=RELICS.filter(function(x){return have.indexOf(x.id)<0});if(pl.length)out.relic=pickOf(pl).id}
   if(isBoss&&top3){
-    if(W===2&&((res.diff==='normal'&&!state.bossFirst[2])||Math.random()<.25))out.fruits.push('dragonball');
+    if(rank===1&&(!state.specialGot[W]||Math.random()<.25))out.fruits.push(SPECIAL_W[W]);
     if(res.diff==='normal'&&!state.bossFirst[W]){
       out.eggs.push(Math.random()<.5?'light':'dark');for(var g=0;g<6;g++)out.mats.push({k:LEAN_DNA[pickOf(['run','climb','swim','fly'])],tier:'light',n:1});out.glory=true;
     }else if(res.diff!=='normal'&&Math.random()<D.egg)out.eggs.push(pickOf(['basic','light','light','dark','dark']));
@@ -2265,7 +2340,7 @@ function refreshKeys(){
 }
 function doDash(){
   if(!R||R.state!=='go')return;var p=R.racers[0];if(p.fin||R.t<p.dashReady)return;
-  p.dashUntil=R.t+2;p.dashReady=R.t+R.dashCd;blip(780,.12,'square');whoosh(.3,.25,900);
+  p.dashUntil=R.t+2;p.dashReady=R.t+R.dashCd;raceSfx('dash',.8,0);
   for(var i=0;i<10;i++)spawn(new V3(p.vx-.5,p.y+.8,p.z),0xffffff,{vx:-6,vy:.5,spread:.6,g:0,life:.5,size:1.2});
   if(R.fx.storm){R.racers.forEach(function(r){if(!r.you)r.slowUntil=Math.max(r.slowUntil,R.t+2)});
     R.racers.forEach(function(r){if(!r.you)for(var j=0;j<6;j++)spawn(new V3(r.vx,r.y+1.6+j*.2,r.z),0xfff06a,{vy:-1,spread:.4,g:0,life:.4,size:1.4})})}
@@ -2288,6 +2363,14 @@ function raceStep(dt){
       if(R.t<r.slowUntil)sp*=.8;r.dOn=d2;r.nOn=n2;
     }
     r.sp=sp;r.x+=sp*dt;r.t=t;
+    if(AU.ctx&&R.state==='go'){
+      var dxs=r.x-p.x,dzs=(r.z-p.z)*1.6,dist=Math.sqrt(dxs*dxs+dzs*dzs),pv=r.you?1:Math.pow(Math.max(0,1-dist/11),2)*.55,pan=r.you?0:Math.max(-.9,Math.min(.9,dxs/9));
+      if(pv>.02){
+        r.sT=(r.sT||0)-dt;
+        if(r.sT<=0){var iv=t==='run'?Math.max(.17,Math.min(.45,2.6/(sp+1.5))):t==='climb'?Math.max(.2,Math.min(.5,2.8/(sp+1.5))):t==='swim'?Math.max(.3,Math.min(.65,4/(sp+1.5))):Math.max(.3,Math.min(.55,3.4/(sp+1.5)));r.sT=iv;raceSfx(t,pv*(r.you?.55:.6),pan)}
+        r.nT=(r.nT||0)-dt;if(r.nOn&&r.nT<=0){r.nT=.16;raceSfx('nitro',pv*(r.you?.5:.4),pan)}
+      }
+    }
     if(r.x>=R.total){r.fin=true;r.time=R.t-(r.x-R.total)/sp;if(r.you){R.pFin=true;var rk=R.racers.filter(function(o){return o.fin}).length;bigText(['','1st!','2nd!','3rd!','4th','5th','6th'][rk]+' FINISH',2.2);jingle(rk<=3?'win':'lose')}}
   });
 }
@@ -2358,8 +2441,8 @@ function raceFrame(dt){
   var p=R.racers[0],ts=1;
   if(R.state==='count'){
     R.ct-=dt;var c=Math.ceil(R.ct);
-    if(R.ct<=0){R.state='go';R.t=0;bigText('GO!',.9);blip(880,.25,'square')}
-    else if(c!==R.lastC){R.lastC=c;bigText(String(c),.9);blip(440,.1,'square')}
+    if(R.ct<=0){R.state='go';R.t=0;bigText('GO!',.9);raceSfx('go',1,0)}
+    else if(c!==R.lastC){R.lastC=c;bigText(String(c),.9);raceSfx('peep',1,[0,1175,988,880][c]||880)}
   }else if(R.state==='go'){
     ts=R.pFin?2.2:1;raceStep(dt*ts);
     if(R.racers.every(function(r){return r.fin})){R.endT+=dt;if(R.endT>1.6)return finishRace()}
@@ -2416,7 +2499,7 @@ function endRace(){
   raceG.visible=false;world.visible=true;water.visible=true;foam.visible=true;motes.visible=true;clouds.forEach(function(c){c.visible=true});
   var sv=R.saved;scene.fog.near=sv.fog[0];scene.fog.far=sv.fog[1];scene.fog.color.copy(sv.fog[2]);scene.background.copy(sv.bg);
   sc.left=sv.sun[0];sc.right=sv.sun[1];sc.top=sv.sun[2];sc.bottom=sv.sun[3];sc.updateProjectionMatrix();sun.position.set(5,9,5);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
-  camera.fov=34;camera.updateProjectionMatrix();
+  camera.fov=GFOV;camera.updateProjectionMatrix();
   setMusic('garden');$('racehud').hidden=true;$('rintro').hidden=true;$('rbig').classList.remove('on');
   app.classList.remove('racemode');app.classList.add('mapmode');held.nitro=false;R=null;busy=false;resize();setButtons();
 }
@@ -2433,6 +2516,7 @@ function raceFinished(res){
     openModal('Mini race results',mh,[{l:'Continue',go:1,fn:function(){renderMap();renderPanel()}}]);renderDNA();return;
   }
   var run=state.run,n=res.node,isBoss=n.t==='boss',rank=res.rank,rw=rewardsFor(res),won=rank<=3;
+  if(rw.fruits.some(function(f){return SPECIAL[f]}))state.specialGot[run.world||1]=true;
   if(rw.relic)state.run.relics.push(rw.relic);
   rw.mats.forEach(function(m){addMat(m.k,m.tier,m.n)});state.coins+=rw.coins;rw.eggs.forEach(function(e){state.eggs[e]++});rw.fruits.forEach(function(f){state.fruits[f]=(state.fruits[f]||0)+1});
   if(isBoss&&won&&res.diff==='normal')state.bossFirst[run.world||1]=true;
@@ -2450,9 +2534,9 @@ function raceFinished(res){
   openModal('Race results',html,[{l:'Continue',go:1,fn:function(){
     save();loveLossPopup(rec0,loss,oldLove,function(){
     if(run.lives<=0)openModal('Out of lives','<p>Your run ended. You keep your monsters, DNA, coins, eggs and fruit, but your relics are gone.</p>',[{l:'Start Over',go:1,fn:function(){newWorld(1)}}]);
-    else if(isBoss&&won&&(run.world||1)===1)openModal('Noob Island cleared!','<p>You beat the island boss! A portal opens to <b>Planet Namek</b>. You keep your lives and relics. The fruit shop restocks.</p>',[{l:'Go to Namek',go:1,fn:function(){newWorld(2,{lives:run.lives,relics:run.relics})}}]);
+    else if(isBoss&&won&&(run.world||1)===1)openModal('Noob Island cleared!','<p>You beat the island boss! A portal opens to <b>Planet Namek</b>. You keep your lives and relics. The fruit shop restocks.</p>'+(rw.fruits.length?'<p><b>You also found the Monkey King Staff!</b> Feed it to a monster for +5 Run.</p>':''),[{l:'Go to Namek',go:1,fn:function(){newWorld(2,{lives:run.lives,relics:run.relics})}}]);
     else if(isBoss&&won&&(run.world||1)===2)openModal('Namek cleared!','<p>You beat the Namek boss'+(rw.fruits.length?' and found a Dragon Ball! Feed it to a monster for +5 Run, Climb, Swim and Fly.':'.')+' A rocket is ready to fly to <b>the Moon</b>. You keep your lives and relics.</p>',[{l:'Fly to the Moon',go:1,fn:function(){newWorld(3,{lives:run.lives,relics:run.relics})}}]);
-    else if(isBoss&&won)openModal('You beat the game!','<p>You conquered the Moon and finished every world that exists so far. Zones 4 to 6 are coming later. Your monsters, DNA, coins, eggs and fruit are all kept.</p>',[{l:'Start Over',go:1,fn:function(){newWorld(1)}}]);
+    else if(isBoss&&won)openModal('You beat the game!',(rw.fruits.length?'<p><b>You found the Moonstone!</b> Feed it to a monster for +10 Fly.</p>':'')+'<p>You conquered the Moon and finished every world that exists so far. Zones 4 to 6 are coming later. Your monsters, DNA, coins, eggs and fruit are all kept.</p>',[{l:'Start Over',go:1,fn:function(){newWorld(1)}}]);
     else{renderMap();renderPanel()}
     });
   }}]);
@@ -2536,6 +2620,7 @@ function frame(){
   var mapOn=app.classList.contains('mapmode')||app.classList.contains('shopmode');
   if(R){raceFrame(dt);stepParticles(dt);stepHearts(dt);stepBrokens(dt);if(R)renderer.render(scene,camera);requestAnimationFrame(frame);return}
   if(cur)cur.update(T,dt,pointer);
+  if(!mapOn)stepPets(dt);
   if(cur){var A=cur.aura;auraLight.position.copy(cur.headWorld()).add(new V3(0,0,1.2));auraLight.color.setHex(A.col);auraLight.intensity=A.level*1.6}
   stepJob(dt);stepParticles(dt);stepHearts(dt);stepBrokens(dt);
   if(!mapOn){
