@@ -97,7 +97,10 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
 #dna .dn{font-weight:800;margin-right:auto}
 #dna .dt{font-size:10px;color:#5a6a58;width:100%}
 #dna button{padding:3px 7px;border:2px solid var(--ink);background:var(--gold);font-size:11px;font-weight:800}
-.snd{position:absolute;top:12px;right:18px;z-index:7;padding:6px 10px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:12px}
+.snd.codexb{top:52px}
+.cdh{font-family:var(--font-px);font-weight:400;font-size:11px;margin:14px 0 6px}.cdh small{font-family:var(--font-body);font-size:11px;color:#5a6a58}
+.cdl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cdl li{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.35}.cdl li>i{flex:none;width:22px;height:22px;border:3px solid var(--ink)}.cdl li>i.ic{width:auto;height:auto;border:0}.cdl em{font-style:normal;font-size:11px;color:#5a6a58}
+.snd{position:fixed;top:12px;right:18px;z-index:7;padding:6px 10px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:12px}
 
 /* race hud */
 #racehud{position:absolute;inset:0;z-index:8;pointer-events:none}
@@ -234,7 +237,8 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
   .right{order:1}.left{order:2;margin-bottom:24px}
   #hint{font-size:12px;bottom:10px;left:10px;transform:none;max-width:calc(100% - 130px);white-space:normal}
   .brand{top:8px}.nav{top:40px}.nav .pill{display:none}
-  .snd{top:auto;bottom:10px;right:10px;font-size:11px;padding:4px 8px}
+  .snd{top:8px;right:8px;font-size:11px;padding:4px 8px}
+  .snd.codexb{top:40px}
   #toast{bottom:48px}
   .maphud{padding-top:80px}
 }
@@ -328,6 +332,7 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <p class="note" id="dnanote"></p>
   </aside>
   <button class="snd" id="snd" type="button">Options</button>
+  <button class="snd codexb" id="codexbtn" type="button">Item codex</button>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><h2 id="mt"></h2><div id="mb"></div><div class="mact" id="ma"></div></div></div>
   <div id="nothree" hidden><p>The 3D engine could not load. Check your connection and reload the page.</p></div>
@@ -1016,7 +1021,7 @@ function load(d){
   if(!s&&d)s=norm(d);
   if(!s){try{var old=JSON.parse(localStorage.getItem('cng-garden-v1'));if(old&&old.monsters){old.eggs={basic:1,light:0,dark:0};s=norm(old)}}catch(e){}}
   state=s||freshState();
-  if(!state.stock)restock();
+  if(!state.stock)restock();else if(!('egg_light' in state.stock))rollEggStock();
 }
 
 /* ---------- ui ---------- */
@@ -1228,6 +1233,21 @@ function wipeAll(){
   mountMonster(state.monsters[0],1);renderList();renderPanel();setMode('garden');toast('Fresh start! Welcome back.');
 }
 $('snd').addEventListener('click',openOptions);
+function openCodex(){
+  var box=document.createElement('div'),h='';
+  h+='<h3 class="cdh">Relics <small>(last for one run)</small></h3><ul class="cdl">';
+  ['green','blue','purple'].forEach(function(r){RELICS.filter(function(x){return x.r===r}).forEach(function(R){h+='<li><i style="background:'+RCOL[r]+'"></i><span><b>'+R.n+'</b> <em>'+(r==='green'?'common':r==='blue'?'rare':'epic')+'</em><br>'+R.d+'</span></li>'})});
+  h+='</ul><h3 class="cdh">Fruit <small>(shop, feed to raise love)</small></h3><ul class="cdl">';
+  FRUITS.forEach(function(f){h+='<li><i class="ic">'+fruitIcon(f,3)+'</i><span><b>'+f.n+'</b> <em>tier '+f.tier+' · '+f.price+' coins</em><br>+'+f.love+' love</span></li>'});
+  h+='<li><i class="ic">'+fruitIcon(DBALL,3)+'</i><span><b>Dragon Ball</b> <em>legendary</em><br>Dropped by the Namek boss. +5 to run, climb, swim and fly. No love.</span></li></ul>';
+  h+='<h3 class="cdh">Love</h3><ul class="cdl"><li><i class="ic">'+heartIcon(3)+'</i><span>Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
+  h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
+  h+='<h3 class="cdh">Animal DNA <small>(race rewards)</small></h3><ul class="cdl">';
+  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i style="background:#8ccf9a"></i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Super rare. +1 stamina.':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3. Grows '+A.n.toLowerCase()+' looks on your monster.')+'</span></li>'});
+  h+='</ul>';
+  box.innerHTML=h;openModal('Item codex',box,[{l:'Close',go:1}],true);
+}
+$('codexbtn').addEventListener('click',openCodex);
 
 /* ---------- camera and input ---------- */
 var cam={az:.35,pol:1.3,dist:8.6},target=new V3(0,1.25,0),pointer=new THREE.Vector2(),drag=null;
@@ -1275,13 +1295,16 @@ var FRUITS=[
 var FRUIT_BY={};FRUITS.forEach(function(f,i){f.tier=i+1;FRUIT_BY[f.id]=f});
 var DBALL={id:'dragonball',n:'Dragon Ball',price:0,love:0,tier:'*',col:0xff9a1a,pal:{b:'#ff9a1a',h:'#ffd08a',r:'#e0301e'},g:['....oooo....','..oobbbboo..','.obhhbbbbbo.','obhbbrrbbbbo','obbbrrrrbbbo','obrrrrrrrrbo','obbrrrrrrbbo','obbbrrrrbbbo','obbrrbbrrbbo','.obrbbbbrbo.','..oobbbboo..','....oooo....']};
 FRUIT_BY.dragonball=DBALL;
+var SHOPEGG={egg_light:{id:'egg_light',n:'Light Egg',egg:'light',price:100,note:'Hatches a positive monster',pal:{b:'#fff3b0',h:'#ffffff',s:'#ffd23f'}},egg_dark:{id:'egg_dark',n:'Dark Egg',egg:'dark',price:100,note:'Hatches a negative monster',pal:{b:'#7a49a8',h:'#b088e0',s:'#2b1640'}}};
+var EGGICON=['....oooo....','...obbbbo...','..obhbbbbo..','..obhbbbbo..','.obbbbbbbbo.','.obbsbbsbbo.','.obbbbbbbbo.','.obbbsbbbbo.','..obbbbbbo..','..oobbbboo..','....oooo....','............'];
+function rollEggStock(){state.stock.egg_light=Math.random()<.55?rint(1,2):0;state.stock.egg_dark=Math.random()<.55?rint(1,2):0}
 function restock(){
   var st={},n=0;
   FRUITS.forEach(function(f){
     if(Math.random()<Math.max(.3,.9-f.tier*.06)){st[f.id]=f.tier<=3?rint(2,5):f.tier<=6?rint(1,3):rint(1,2);n++}
   });
   while(n<3){var f2=pickOf(FRUITS);if(!st[f2.id]){st[f2.id]=rint(1,2);n++}}
-  state.stock=st;
+  state.stock=st;rollEggStock();
 }
 function iconGrid(rows,pal,px){
   var h=rows.length,o='<svg viewBox="0 0 12 '+h+'" width="'+(12*px)+'" height="'+(h*px)+'" shape-rendering="crispEdges" aria-hidden="true">';
@@ -1317,6 +1340,17 @@ function renderShop(){
     if(left<=0){c.classList.add('out');b.textContent='Not in stock';b.disabled=true}
     else{b.textContent='Buy · '+f.price+' coins';b.disabled=state.coins<f.price}
     b.setAttribute('aria-label','Buy '+f.n+' for '+f.price+' coins');
+    g.appendChild(c);
+  });
+  Object.keys(SHOPEGG).forEach(function(k){
+    var e=SHOPEGG[k],c=document.createElement('div');c.className='fcard egg';
+    c.innerHTML='<span class="tier">EGG</span>'+iconGrid(EGGICON,Object.assign({o:'#1d2b2a'},e.pal),5)+'<b></b><small></small><small class="own"></small><button type="button" data-buy="'+k+'"></button>';
+    var left=(state.stock&&state.stock[k])||0;
+    c.querySelector('b').textContent=e.n;c.querySelector('small').textContent=e.note;
+    c.querySelector('.own').textContent='You have '+(state.eggs[e.egg]||0)+' · In stock: '+left;
+    var b=c.querySelector('button');
+    if(left<=0){c.classList.add('out');b.textContent='Not in stock';b.disabled=true}
+    else{b.textContent='Buy · '+e.price+' coins';b.disabled=state.coins<e.price}
     g.appendChild(c);
   });
 }
@@ -1533,7 +1567,7 @@ function useDNA(k,tier){
 
 /* ---------- pixel world map ---------- */
 var LEAN={run:{c:'#ff7a59',g:'R',n:'Run'},climb:{c:'#a8794a',g:'C',n:'Climb'},swim:{c:'#3aa0d8',g:'S',n:'Swim'},fly:{c:'#e7b72e',g:'F',n:'Fly'}};
-var NT={chest:{c:'#b36cf0',g:'?',n:'Treasure chest',d:'Some coins and a small chance of a low-level relic.'},relic:{c:'#2f8f9b',g:'*',n:'Relic event',d:'Choose 1 of 3 relics. Always rare or better. Relics last this run only.'},rest:{c:'#4aa86a',g:'Z',n:'Resting spot',d:'The last rest before the boss. Regain 1 life.'},boss:{c:'#c93a3a',g:'B',n:'Boss race',d:'A tough race over all 4 terrains against 5 rivals, with a named rival.'}};
+var NT={chest:{c:'#b36cf0',g:'?',n:'Treasure chest',d:'Some coins and a small chance of a low-level relic.'},relic:{c:'#2f8f9b',g:'*',n:'Relic event',d:'Choose 1 of 3 relics. Mostly green (common), sometimes blue (rare) and very rarely purple (epic). Relics last this run only.'},rest:{c:'#4aa86a',g:'Z',n:'Resting spot',d:'The last rest before the boss. Regain 1 life.'},boss:{c:'#c93a3a',g:'B',n:'Boss race',d:'A tough race over all 4 terrains against 5 rivals, with a named rival.'}};
 var DIFFS={normal:{n:'Normal',m:1.08,coin:3,bonus:0,egg:0},hard:{n:'Hard',m:1.2,coin:4,bonus:2,egg:.35},vhard:{n:'Very hard',m:1.35,coin:5,bonus:4,egg:.6},extreme:{n:'Extreme',m:1.5,coin:7,bonus:6,egg:1}};
 var ROWS=5,LANES=3,LX=[110,260,410];
 function ny(r){return 790-r*128}
@@ -1730,7 +1764,7 @@ function startNode(r,l){
   }
   if(n.t==='relic'){
     var have=run.relics,opts=[];
-    for(var tries=0;tries<30&&opts.length<3;tries++){var rar=Math.random()<.7?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0&&opts.indexOf(x)<0});if(pl.length)opts.push(pickOf(pl))}
+    for(var tries=0;tries<30&&opts.length<3;tries++){var rr0=Math.random(),rar=rr0<.64?'green':rr0<.93?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0&&opts.indexOf(x)<0});if(pl.length)opts.push(pickOf(pl))}
     if(!opts.length){completeNode(n);toast('No new relics left. You found 20 coins instead.');state.coins+=20;renderMap();renderEggs();return}
     var box=document.createElement('div');box.innerHTML='<p>Choose 1 relic. It lasts for this run.</p><div class="pick"></div>';
     opts.forEach(function(R){var b=document.createElement('button');b.type='button';b.innerHTML='<span class="chip"></span><span><b></b><br><small></small></span>';b.querySelector('.chip').style.background=RCOL[R.r];b.querySelector('b').textContent=R.n+' ('+R.r+')';b.querySelector('small').textContent=R.d;
@@ -1938,11 +1972,11 @@ function raceStep(dt){
     if(r.you){
       var dOn=R.t<r.dashUntil,nOn=held.nitro&&r.nitro>0;
       if(nOn)r.nitro=Math.max(0,r.nitro-dt);
-      r.dOn=dOn;r.nOn=nOn;sp=speedOf(effStat(t,dOn))*(1+(dOn?.1:0)+(nOn?.2:0));
+      r.dOn=dOn;r.nOn=nOn;sp=speedOf(effStat(t,dOn))*(1+(dOn?.1:0)+(nOn?.3:0));
     }else{
       if(R.t>=r.dashAt){r.dashUntil=R.t+2;r.dashAt=R.t+6+Math.random()*4}
       var d2=R.t<r.dashUntil,n2=R.t>=r.nS&&R.t<r.nE;
-      sp=r.base[t]*(1+(d2?.1:0)+(n2?.2:0))*(1+.05*Math.sin(R.t*.9+r.ph));
+      sp=r.base[t]*(1+(d2?.1:0)+(n2?.3:0))*(1+.05*Math.sin(R.t*.9+r.ph));
       if(R.t<r.slowUntil)sp*=.8;r.dOn=d2;r.nOn=n2;
     }
     r.sp=sp;r.x+=sp*dt;r.t=t;
@@ -1950,6 +1984,12 @@ function raceStep(dt){
   });
 }
 function bigText(t,sec){R.bigT=sec;$('rbig').textContent=t;$('rbig').classList.add('on')}
+var FLG=new THREE.ConeGeometry(1,1,7);SHARED.add(FLG);
+function makeFlame(len,rad){
+  var g=new THREE.Group(),m1=new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),m2=new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  var a=new THREE.Mesh(FLG,m1);a.scale.set(rad,len,rad);a.position.y=len/2;var b=new THREE.Mesh(FLG,m2);b.scale.set(rad*.5,len*.65,rad*.5);b.position.y=len*.33;
+  g.add(a);g.add(b);g.visible=false;g.userData={len:len,rad:rad};return g;
+}
 function poseAll(dt){
   R.racers.forEach(function(r){
     var m=r.mon,P=r.x,over=P<0||P>=R.total,t=over?'run':terrAt(P),root=m.root,moving=R.state==='go'||(r.fin&&r.sp>1);
@@ -1984,6 +2024,19 @@ function poseAll(dt){
     else if(mode==='fly'){pitch=.25}
     r.pitch+=(pitch-r.pitch)*Math.min(1,dt*8);
     root.position.set(r.vx,r.y+bob,r.z);root.rotation.set(r.pitch,Math.PI/2,wob,'YXZ');
+    /* nitro flame behind the monster */
+    if(!r.nf){r.nf=makeFlame(2.6,.55);raceG.add(r.nf)}
+    var nfOn=!!r.nOn&&moving&&!r.fin;r.nf.visible=nfOn;
+    if(nfOn){var fk=1+Math.sin(T*50+r.ph)*.18+Math.random()*.12;r.nf.scale.set(1,fk,1);
+      if(mode==='climb'){r.nf.position.set(r.vx-.1,r.y-.1,r.z);r.nf.rotation.set(0,0,Math.PI)}
+      else if(mode==='swim'){r.nf.position.set(r.vx-.9,r.y+.35,r.z);r.nf.rotation.set(0,0,Math.PI/2)}
+      else{r.nf.position.set(r.vx-.65,r.y+.55+bob,r.z);r.nf.rotation.set(0,0,Math.PI/2)}}
+    /* dash: cute little flames on the feet */
+    if(!r.ff){r.ff=P2.fgFoot.map(function(fg){var fl=makeFlame(.5,.11);fl.position.set(0,.02,-.1);fl.rotation.x=-Math.PI/2;fg.add(fl);return fl})}
+    var ffOn=!!r.dOn&&moving&&!r.fin;
+    r.ff.forEach(function(fl,i){fl.visible=ffOn;if(ffOn){var k=1+Math.sin(T*40+i*2)*.25;fl.scale.set(1,k,1)}});
+    if(ffOn){r.emT=(r.emT||0)-dt;if(r.emT<=0){r.emT=.05;var fi2=Math.random()<.5?0:1,fp=P2.feet[fi2].position;
+      spawn(new V3(r.vx-.35+fp.z*.0,r.y+bob+.12,r.z+(fi2?.24:-.24)),Math.random()<.5?0xff9a2a:0xffe24a,{vx:-2.2,vy:1.4,spread:.4,g:-1.5,life:.5,size:.7})}}
     /* particles: dust, splashes, rock bits */
     r.fxT=(r.fxT||0)-dt;
     if(moving&&r.fxT<=0&&Math.abs(r.vx-R.camX)<20){
@@ -2012,7 +2065,7 @@ function raceFrame(dt){
     if(t!==R.lastT){R.lastT=t;if(R.t>.5)bigText(t==='climb'?'CLIMB THE WALL!':LEAN[t].n.toUpperCase()+' SECTION',1.5)}
     R.sweatT-=dt;if(p.strug&&R.sweatT<=0){R.sweatT=.14;spawn(new V3(p.vx+.2,p.y+1.7,p.z+.3),0x9fe0ff,{vy:2,vx:-1,spread:.5,g:6,life:.6,size:1.1})}
     AU.nt-=dt;if(p.nOn&&AU.nt<=0){AU.nt=.15;whoosh(.14,.14,1500)}
-    R.trailT-=dt;if(p.nOn&&R.trailT<=0){R.trailT=.04;spawn(new V3(p.vx-.6,p.y+.6,p.z),Math.random()<.5?0xff9a2a:0xffe24a,{vx:-5,vy:.3,spread:.5,g:0,life:.4,size:1.4})}
+    R.trailT-=dt;if(p.nOn&&R.trailT<=0){R.trailT=.03;for(var fi=0;fi<2;fi++)spawn(new V3(p.vx-.7-Math.random()*.4,p.y+.6,p.z),[0xff5a1a,0xff9a2a,0xffe24a][fi+Math.floor(Math.random()*2)],{vx:-7,vy:.3,spread:.6,g:0,life:.55,size:2.3})}
   }
   /* camera */
   R.camX+=(p.vx+4-R.camX)*Math.min(1,dt*4);R.camY+=(p.y+1.2-R.camY)*Math.min(1,dt*3);
@@ -2131,7 +2184,7 @@ document.addEventListener('click',function(e){
   else if(t.id==='nav-garden')setMode('garden');
   else if(t.id==='nav-map')setMode('map');
   else if(t.id==='nav-shop')setMode('shop');
-  else if(t.dataset.buy){var bf=FRUIT_BY[t.dataset.buy];if(state.coins>=bf.price&&state.stock&&state.stock[bf.id]>0){state.coins-=bf.price;state.stock[bf.id]--;state.fruits[bf.id]=(state.fruits[bf.id]||0)+1;save();renderBasket();blip(880,.08,'square');chime([784,1047]);toast('Bought 1 '+bf.n);renderShop();renderEggs()}}
+  else if(t.dataset.buy){var bf=FRUIT_BY[t.dataset.buy]||SHOPEGG[t.dataset.buy];if(state.coins>=bf.price&&state.stock&&state.stock[bf.id]>0){state.coins-=bf.price;state.stock[bf.id]--;if(bf.egg)state.eggs[bf.egg]++;else state.fruits[bf.id]=(state.fruits[bf.id]||0)+1;save();renderBasket();blip(880,.08,'square');chime([784,1047]);toast('Bought 1 '+bf.n);renderShop();renderEggs()}}
   else if(t.dataset.fruitfeed){var rr=canvas.getBoundingClientRect();startFruit(t.dataset.fruitfeed,new THREE.Vector2(0,0))}
   else if(t.classList.contains('node')){var r=+t.dataset.r,l=+t.dataset.l;state.run.selKey=nkey(r,l);renderMap()}
   else if(t.id==='kb-nitro'){rebind='nitro';refreshKeys()}
