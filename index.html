@@ -95,6 +95,7 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
 #dna{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #dna li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:2px solid var(--ink);padding:5px 7px;font-size:12px}
 #dna .dn{font-weight:800;margin-right:auto}
+#dna .dpx{display:flex;flex:none}
 #dna .dt{font-size:10px;color:#5a6a58;width:100%}
 #dna button{padding:3px 7px;border:2px solid var(--ink);background:var(--gold);font-size:11px;font-weight:800}
 .snd.codexb{top:52px}
@@ -340,11 +341,6 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <ul id="stats"></ul>
     <p class="note cheat-only">The + buttons are testing cheats. DNA raises these for real.</p>
     <p class="note" id="lovenote"></p>
-    <h3>Soul Link</h3>
-    <ul id="looks"></ul>
-    <p class="note" id="soulsum"></p>
-    <button type="button" id="open-soul" class="soulopen">Open Soul Link</button>
-    <p class="note">Every 10 points in a stat unlocks 1 Soul point (max 5) for each animal that uses that stat. Equip Souls in the Soul Link menu to change your monster's look. Souls are equipment capacity, never spent.</p>
     <h3>Fruit basket</h3>
     <ul id="basket"></ul>
     <p class="note" id="basketnote">Drag a fruit onto your monster to feed it. Fruit raises Love.</p>
@@ -358,6 +354,11 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <h3>Evolve with DNA</h3>
     <ul id="dna"></ul>
     <p class="note" id="dnanote"></p>
+    <h3>Soul Link</h3>
+    <ul id="looks"></ul>
+    <p class="note" id="soulsum"></p>
+    <button type="button" id="open-soul" class="soulopen">Open Soul Link</button>
+    <p class="note">Every 10 points in a stat unlocks 1 Soul point (max 5) for each animal that uses that stat. The Dragon needs all four stats at 20, 40, 60, 80 and 100. Equip Souls in the Soul Link menu to change your monster's look. Souls are equipment capacity, never spent.</p>
   </aside>
   <div id="topbar"><span class="tpill" id="coins2">0 coins</span><button class="snd" id="snd" type="button">Options</button><button class="snd codexb" id="codexbtn" type="button">Item codex</button></div>
   <div id="soul" hidden role="dialog" aria-label="Soul Link">
@@ -564,7 +565,7 @@ function genName(seed){var r=rng(seed*7+3),n=2+(r()<.35?1:0),s='';for(var i=0;i<
 function wingSet(X,k,cols,o){
   o=o||{};var n=o.n||5,sz=(o.size||1)*k;
   [-1,1].forEach(function(s){
-    var g=new THREE.Group();g.position.set(s*X.bx*.85,.78,-X.bz*.1);g.rotation.y=s*.5;g.userData.s=s;
+    var g=new THREE.Group();g.position.set(s*X.bx*.66,.86,-X.bz*.7);g.rotation.y=s*.5;g.userData.s=s;
     for(var i=0;i<n;i++){
       var phi=.1+i*(1.15/Math.max(1,n-1)),len=(.5+.1*i)*sz;
       var f=new THREE.Mesh(G.feather,X.fm(cols[i%cols.length]));f.scale.set(.12*sz+.04,len*1.3,.03);f.rotation.z=s*(phi-Math.PI/2);f.castShadow=true;g.add(f);
@@ -669,7 +670,7 @@ function tailBall(X,col,r,y){var m=X.mk(G.ico2,X.fm(col),[r,r,r]);m.position.set
 function backSpikes(X,col,n,len,y0,y1){for(var i=0;i<n;i++){var m=X.mk(G.cone4,X.fm(col),[.07,len*(1-i*.08),.07]);var t=n>1?i/(n-1):0;m.position.set(0,y0+(y1-y0)*t,-X.bz*(.95-.1*t));m.rotation.x=-.9;X.fgBody.add(m)}}
 function stripeBody(X,col,rows,wid){var st=X.fm(col);for(var row=0;row<rows;row++)[-1,1].forEach(function(s){var m=X.mk(G.sph,st,[wid||.18,.032,.02],false);X.put(X.fgBody,m,X.onBody(s*.78,-.5+row*(1/(rows-1||1))*1.0,.015));m.rotateZ(.25*s)})}
 function batWingMesh(X,col,s,sc){var m=new THREE.Mesh(G.batWing,std(col,{side:THREE.DoubleSide,flatShading:true}));X.extra.push(m.material);m.scale.set(s*sc,sc,1);return m}
-function wingMount(X,s,fn){var g=new THREE.Group();g.position.set(s*X.bx*.82,.8,-X.bz*.1);g.rotation.y=s*.25;g.userData.s=s;fn(g,s);X.fgBody.add(g);X.wings.push(g);return g}
+function wingMount(X,s,fn){var g=new THREE.Group();g.position.set(s*X.bx*.66,.88,-X.bz*.7);g.rotation.y=s*.5;g.userData.s=s;fn(g,s);X.fgBody.add(g);X.wings.push(g);return g}
 G.glide=(function(){var pts=[[0,.32],[.5,.6],[.98,.34],[1.04,-.18],[.7,-.52],[.28,-.34],[0,-.28]].map(function(p){return new THREE.Vector2(p[0],p[1])});var g=new THREE.ShapeGeometry(new THREE.Shape(pts));SHARED.add(g);return g})();
 G.glideS=(function(){var pts=[[0,0],[.42,-.04],[.55,-.3],[.46,-.58],[.14,-.5],[0,-.3]].map(function(p){return new THREE.Vector2(p[0],p[1])});var g=new THREE.ShapeGeometry(new THREE.Shape(pts));SHARED.add(g);return g})();
 function glideMesh(X,geo,col,s,sc){var m=new THREE.Mesh(geo,std(col,{side:THREE.DoubleSide,flatShading:true}));X.extra.push(m.material);m.scale.set(s*sc,sc,1);return m}
@@ -779,7 +780,7 @@ var SOULS={
   feet:['Squirrel Feet',function(X){shoe(X,0x9a8268,1.0,.9,1.0,.0);footCones(X,0x4a3a30,3,.07,.02,.0,-.03,Math.PI/2+.4);X.fgFoot.forEach(function(g){var f=X.mk(G.ico2,X.fm(0xf3e8d2),[.16,.07,.14],false);f.position.set(0,.06,-.02);g.add(f)})}],
   wings:['Flying Squirrel Gliding Membrane',function(X){[-1,1].forEach(function(s){wingMount(X,s,function(g){var m=glideMesh(X,G.glide,0xb8a285,s,1.3);g.add(m);var e=glideMesh(X,G.glide,0xf3e8d2,s,1.12);e.position.z=.004;e.position.y=-.01;g.add(e)})})}]
  }},
- dragon:{n:'Dragon',req:['run','climb','swim','fly'],tier:'Legendary',wings:true,col:'#c23a3a',parts:{
+ dragon:{n:'Dragon',req:['run','climb','swim','fly'],tier:'Legendary',step:20,wings:true,col:'#c23a3a',parts:{
   ears:['Dragon Horns',function(X){earsOf(X,{geo:G.cone4,col:0xe8d9b0,w:.09,h:.52,d:.09,x:.5,y:.78,out:.45,lean:-.7});earsOf(X,{geo:G.cone4,col:0xe8d9b0,w:.06,h:.28,d:.06,x:.82,y:.55,out:1.0,lean:-.5});[-1,1].forEach(function(s){var r=X.mk(G.ico2,X.fm(0xc23a3a),[.08,.05,.08],false);r.position.set(s*X.a*.5,X.b*.76,-X.c*.1);X.fgHead.add(r)})}],
   face:['Dragon Snout and Fangs',function(X){muzzle(X,0xc23a3a,.28,.17,.28,.16,.06);dotsHead(X,0x2a1a2e,.07,X.L.my+.3,.03,.14);fangs(X,0xffffff,1.9,X.L.mw*.95);[-1,1].forEach(function(s){var b=X.mk(G.cone4,X.fm(0x7a1a2a),[.07,.17,.06],false);X.put(X.fgHead,b,X.onHead(s*X.L.eg,X.L.ey+.34,.03));b.rotateZ(-s*.4);var c=X.mk(G.cone4,X.fm(0x7a1a2a),[.06,.15,.05],false);X.put(X.fgHead,c,X.onHead(s*.86,-.2,.02));c.rotateZ(-s*1.2)})}],
   arms:['Dragon Claws',function(X){sleeves(X,0xc23a3a,1.15,1);mitts(X,0xc23a3a,.16,.15,.16,.0,.0);armClaws(X,0x2a1a2e,3,.15,.04);X.fgArm.forEach(function(g,i){var s=i?1:-1;for(var j=0;j<3;j++){var t=X.mk(G.cone4,X.fm(0xffc83d),[.04,.1,.04],false);t.position.set(s*.1,-X.L.arm*.2-j*.1,-.02);t.rotation.z=-s*1.3;g.add(t)}})}],
@@ -1118,7 +1119,7 @@ function renderDNA(){
   Object.keys(ANIMALS).forEach(function(k){
     if(!matCount(k))return;any=true;var A=ANIMALS[k],li=document.createElement('li');
     var stats=Object.keys(A.s).map(function(s){return STATN[s]}).join(' + ');
-    li.innerHTML='<span class="dn"></span><span class="dt"></span>';li.querySelector('.dn').textContent=A.n+' DNA';
+    li.innerHTML='<i class="dpx">'+dnaIcon(k,3)+'</i><span class="dn"></span><span class="dt"></span>';li.querySelector('.dn').textContent=A.n+' DNA';
     li.querySelector('.dt').textContent=stats+(Object.keys(A.s).length>1?' (half each)':'')+(A.rare?' · super rare, +1 stamina':'');
     (A.rare?['light']:TIERS).forEach(function(t){var n=(state.mats[k]||{})[t]||0;if(!n)return;var bt=document.createElement('button');bt.type='button';bt.dataset.dna=k+':'+t;bt.textContent=(A.rare?'Use':TIERN[t])+' ×'+n;bt.setAttribute('aria-label','Feed '+t+' '+A.n+' DNA, '+n+' owned');li.appendChild(bt)});
     ul.appendChild(li);
@@ -1144,11 +1145,11 @@ function renderPanel(){
   renderLooks(m);renderEggs();renderDNA();renderBasket();
 }
 /* ---------- Soul Link: unlocked Souls + equipment ---------- */
-function soulCalc(rec,id){var m=99;SOULS[id].req.forEach(function(k){m=Math.min(m,Math.floor(((rec.stats[k]||0)+1e-9)/10))});return Math.max(0,Math.min(5,m))}
+function soulCalc(rec,id){var m=99;SOULS[id].req.forEach(function(k){m=Math.min(m,Math.floor(((rec.stats[k]||0)+1e-9)/(SOULS[id].step||10)))});return Math.max(0,Math.min(5,m))}
 function equippedCount(rec,id,except){var n=0;SLOTS.forEach(function(sl){if(sl!==except&&rec.equip[sl]===id)n++});return n}
 function syncSouls(rec){
   rec.souls=rec.souls&&typeof rec.souls==='object'?rec.souls:{};rec.equip=rec.equip&&typeof rec.equip==='object'?rec.equip:{};var g=[];
-  SOUL_ORDER.forEach(function(id){var c=soulCalc(rec,id),o=+rec.souls[id]||0;if(c>o){rec.souls[id]=c;g.push({id:id,from:o,to:c})}else rec.souls[id]=o});
+  SOUL_ORDER.forEach(function(id){var c=soulCalc(rec,id),o=+rec.souls[id]||0;if(c>o){rec.souls[id]=c;g.push({id:id,from:o,to:c})}else rec.souls[id]=(SOULS[id].step&&o>c)?c:o});
   SLOTS.forEach(function(sl){var id=rec.equip[sl];if(id&&(!SOULS[id]||!SOULS[id].parts[sl]))delete rec.equip[sl]});
   SOUL_ORDER.forEach(function(id){while(equippedCount(rec,id)>rec.souls[id]){for(var i=SLOTS.length-1;i>=0;i--)if(rec.equip[SLOTS[i]]===id){delete rec.equip[SLOTS[i]];break}}});
   return g;
@@ -1193,7 +1194,7 @@ function renderSoul(){
     else btn='<button type="button" data-eq="'+id+'" data-act="on">Equip</button>';
     li.innerHTML='<i class="sw" style="background:'+S.col+'"></i><span class="sn"><b></b> <em class="stg '+(locked?'lk':'ul')+'">'+(locked?'LOCKED':'UNLOCKED')+'</em><br><small class="sp"></small></span><span class="sc"><b>'+have+'/5</b><br><small>'+used+' on · '+(have-used)+' free</small></span>'+btn;
     li.querySelector('b').textContent=S.n;
-    li.querySelector('.sp').textContent=locked?('Needs '+soulReq(id)+' at 10'+(S.req.length>1?' each':'')):(part?part[0]:'No '+SLOTN[soulSlot]+' Soul')+(S.req.length>1?' · '+soulReq(id):'');
+    li.querySelector('.sp').textContent=locked?('Needs '+soulReq(id)+' at '+(S.step||10)+(S.req.length>1?' each':'')):(part?part[0]:'No '+SLOTN[soulSlot]+' Soul')+(S.req.length>1?' · '+soulReq(id):'');
     ul.appendChild(li);
   });
 }
@@ -1368,16 +1369,16 @@ $('snd').addEventListener('click',openOptions);
 function openCodex(){
   var box=document.createElement('div'),h='';
   h+='<h3 class="cdh">Relics <small>(last for one run)</small></h3><ul class="cdl">';
-  ['green','blue','purple'].forEach(function(r){RELICS.filter(function(x){return x.r===r}).forEach(function(R){h+='<li><i style="background:'+RCOL[r]+'"></i><span><b>'+R.n+'</b> <em>'+(r==='green'?'common':r==='blue'?'rare':'epic')+'</em><br>'+R.d+'</span></li>'})});
+  ['green','blue','purple'].forEach(function(r){RELICS.filter(function(x){return x.r===r}).forEach(function(R){h+='<li><i class="ic">'+relicIcon(r,3)+'</i><span><b>'+R.n+'</b> <em>'+(r==='green'?'common':r==='blue'?'rare':'epic')+'</em><br>'+R.d+'</span></li>'})});
   h+='</ul><h3 class="cdh">Fruit <small>(shop, feed to raise love)</small></h3><ul class="cdl">';
   FRUITS.forEach(function(f){h+='<li><i class="ic">'+fruitIcon(f,3)+'</i><span><b>'+f.n+'</b> <em>tier '+f.tier+' · '+f.price+' coins</em><br>+'+f.love+' love</span></li>'});
   h+='<li><i class="ic">'+fruitIcon(DBALL,3)+'</i><span><b>Dragon Ball</b> <em>legendary</em><br>Dropped by the Namek boss. +5 to run, climb, swim and fly. No love.</span></li></ul>';
   h+='<h3 class="cdh">Love</h3><ul class="cdl"><li><i class="ic">'+heartIcon(3)+'</i><span>Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
   h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
   h+='<h3 class="cdh">Animal DNA <small>(race rewards)</small></h3><ul class="cdl">';
-  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i style="background:#8ccf9a"></i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Super rare. +1 stamina.':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
+  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i class="ic">'+dnaIcon(k,3)+'</i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Super rare. +1 stamina.':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
   h+='</ul><h3 class="cdh">Animal Souls <small>(Soul Link: every 10 points = 1 Soul, max 5)</small></h3><ul class="cdl">';
-  SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+'</b> <em>'+soulReq(id)+' at 10 each</em><br>'+SLOTS.filter(function(k){return S.parts[k]}).map(function(k){return SLOTN[k]+': '+S.parts[k][0]}).join(' · ')+'</span></li>'});
+  SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+'</b> <em>'+soulReq(id)+' at '+(S.step||10)+(S.req.length>1?' each':'')+'</em><br>'+SLOTS.filter(function(k){return S.parts[k]}).map(function(k){return SLOTN[k]+': '+S.parts[k][0]}).join(' · ')+'</span></li>'});
   h+='</ul>';
   box.innerHTML=h;openModal('Item codex',box,[{l:'Close',go:1}],true);
 }
@@ -1447,6 +1448,15 @@ function iconGrid(rows,pal,px){
 }
 var FBASE={o:'#1d2b2a',g:'#3fbf6a',s:'#7a4a21'};
 function fruitIcon(f,px){return iconGrid(f.g,Object.assign({},FBASE,f.pal),px)}
+var DNAPIX={
+cheetah:{pal:{b:'#fff4ea',p:'#ff9fb8',e:'#1d2b2a'},g:['..oo....oo..','.obo....obo.','.obo....obo.','.opo....opo.','.opoooooopo.','obbbbbbbbbbo','obbebbbbebbo','obbbbbppbbbo','opbbbbbbbbpo','.obbbbbbbbo.','..oooooooo..','............']},
+gorilla:{pal:{b:'#4a4f5a',f:'#d9b48a',n:'#6a4a30',m:'#8a4a3a',e:'#1d2b2a'},g:['...oooooo...','..obbbbbbo..','.obbbbbbbbo.','obbffffffbbo','obfeffffefbo','obffffffffbo','obfffnnfffbo','.offffffffo.','.obfmmmmfbo.','..obbbbbbo..','...oooooo...','............']},
+dolphin:{pal:{b:'#3fa0e8',l:'#d4eeff',m:'#1d2b2a',e:'#1d2b2a'},g:['.....oo.....','....obbo....','..oobbbboo..','.obbbbbbbbo.','obbebbbbebbo','obbbbbbbbbbo','obbllllllbbo','obmllllllmbo','.olmmmmmmlo.','..ollllllo..','...oooooo...','............']},
+eagle:{pal:{w:'#ffffff',b:'#8a5a2b',y:'#ffc83d',e:'#1d2b2a'},g:['...oooooo...','..owwwwwwo..','.owwwwwwwwo.','owwewwwwewwo','owwwyyyywwwo','obwwwyyywwbo','.obbwwwwbbo.','..obbbbbbo..','...oooooo...','............','............','............']},
+injector:{pal:{c:'#e8f6ff',g:'#7ad66a',s:'#c9d2d6'},g:['....oooo....','.....oo.....','...oooooo...','...occcco...','...occcco...','...ogggco...','...ogggco...','...ogggco...','...oooooo...','.....os.....','.....os.....','.....oo.....']}
+};
+function dnaIcon(k,px){var d=DNAPIX[k];return d?iconGrid(d.g,Object.assign({o:'#1d2b2a'},d.pal),px):''}
+function relicIcon(r,px){return iconGrid(ICONS.relic,{k:'#1d2b2a',w:RCOL[r]},px)}
 function heartIcon(px){return iconGrid(ICONS.rest,{k:'#1d2b2a',w:'#ff6f9c'},px)}
 function renderBasket(){
   var ul=$('basket');ul.innerHTML='';var any=false;
@@ -1600,6 +1610,7 @@ function startFeed(type){
 function stepJob(dt){
   if(!job)return;job.t+=dt;var j=job;
   if(j.kind==='fruit')return stepFruit(dt);
+  if(j.kind==='dna')return stepDNA(dt);
   if(j.kind==='swap'||j.kind==='hatch'){
     if(j.phase==='leave'){
       var k=clamp(j.t/.35,0,1);cur.root.userData.sc=1-k*k;
@@ -1687,18 +1698,45 @@ function afterStats(){
   var t=g.map(function(x){return SOULS[x.id].n+' Soul '+x.to+'/5'}).join(', ');
   toast(r.name+' unlocked '+t+'! Open Soul Link to equip it.');chime([523,659,784,1047]);pulseSoul();save();renderLooks(r);renderSoul();return t;
 }
-function useDNA(k,tier){
-  if(busy||!cur)return;var A=ANIMALS[k],bag=state.mats[k];if(!bag||!bag[tier])return;
-  bag[tier]--;var r=curRec(),tv=A.rare?1:TIERV[tier],gain=[];
-  Object.keys(A.s).forEach(function(s){var g=A.s[s]*tv;r.stats[s]=Math.round((r.stats[s]+g)*10)/10;gain.push('+'+fmt(g)+' '+STATN[s])});
-  blip(900,.06,'square');
+var PIXTEX={};
+function pixTex(k){
+  if(PIXTEX[k])return PIXTEX[k];var d=DNAPIX[k],c=document.createElement('canvas');c.width=c.height=96;var x=c.getContext('2d'),pal=Object.assign({o:'#1d2b2a'},d.pal);
+  d.g.forEach(function(row,y){for(var q=0;q<12&&q<row.length;q++){var ch=row[q];if(ch!=='.'&&pal[ch]){x.fillStyle=pal[ch];x.fillRect(q*8,y*8,8,8)}}});
+  var t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return PIXTEX[k]=t;
+}
+function applyDNA(k,tier){
+  var A=ANIMALS[k],r=curRec(),tv=A.rare?1:TIERV[tier],gain=[];
+  Object.keys(A.s).forEach(function(s2){var g=A.s[s2]*tv;r.stats[s2]=Math.round((r.stats[s2]+g)*10)/10;gain.push('+'+fmt(g)+' '+STATN[s2])});
   if(!afterStats())toast(r.name+' ate '+A.n+' DNA · '+gain.join(', '));
   save();renderPanel();
+}
+function useDNA(k,tier){
+  if(busy||!cur)return;var A=ANIMALS[k],bag=state.mats[k];if(!bag||!bag[tier])return;
+  toStage();bag[tier]--;save();renderDNA();busy=true;setButtons();
+  var n=A.rare?1:tier==='heavy'?8:tier==='medium'?5:3,items=[],q;
+  for(q=0;q<n;q++){
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:pixTex(k),transparent:true,depthTest:false}));sp.renderOrder=20;sp.scale.setScalar(.85);
+    var from=new V3(-4.2+Math.random()*8.4,3.2+Math.random()*2.6,2+Math.random()*2);sp.position.copy(from);world.add(sp);
+    items.push({sp:sp,from:from,delay:q*.2+Math.random()*.06,ctl:new V3(from.x*.4,from.y+1.4+Math.random(),1.6),done:false,spin:(Math.random()-.5)*5});
+  }
+  job={kind:'dna',k:k,tier:tier,items:items,applied:false,t:0};blip(560,.07,'triangle');
+}
+function stepDNA(dt){
+  var j=job,all=true,last=0;
+  j.items.forEach(function(it,qi){
+    last=Math.max(last,it.delay+.8);if(it.done)return;
+    var x=clamp((j.t-it.delay)/.8,0,1);all=false;if(j.t<it.delay){it.sp.visible=false;return}it.sp.visible=true;
+    var to=cur.mouthWorld(),a=it.from.clone().lerp(it.ctl,x),b=it.ctl.clone().lerp(to,x);it.sp.position.copy(a.lerp(b,x));
+    it.sp.material.rotation+=dt*it.spin;it.sp.scale.setScalar(.85*(1-.6*x*x));
+    if(x>=1){it.done=true;world.remove(it.sp);it.sp.material.dispose();cur.munch();burst(to,[0xffffff,0xffe27a,0xff8fb1],8,1.8,{g:2,life:.7,size:.9});blip(420+qi*60,.07,'square')}
+  });
+  if(all&&!j.applied&&j.t>last+.25){j.applied=true;cur.emote('dance');chime([523,659,784]);applyDNA(j.k,j.tier)}
+  if(j.applied&&j.t>last+1.7)finish();
 }
 
 /* ---------- pixel world map ---------- */
 var LEAN={run:{c:'#ff7a59',g:'R',n:'Run'},climb:{c:'#a8794a',g:'C',n:'Climb'},swim:{c:'#3aa0d8',g:'S',n:'Swim'},fly:{c:'#e7b72e',g:'F',n:'Fly'}};
-var NT={chest:{c:'#b36cf0',g:'?',n:'Treasure chest',d:'Some coins and a small chance of a low-level relic.'},relic:{c:'#2f8f9b',g:'*',n:'Relic event',d:'Choose 1 of 3 relics. Mostly green (common), sometimes blue (rare) and very rarely purple (epic). Relics last this run only.'},rest:{c:'#4aa86a',g:'Z',n:'Resting spot',d:'The last rest before the boss. Regain 1 life.'},boss:{c:'#c93a3a',g:'B',n:'Boss race',d:'A tough race over all 4 terrains against 5 rivals, with a named rival.'}};
+var NT={chest:{c:'#b36cf0',g:'?',n:'Treasure chest',d:'Some coins and a small chance of a low-level relic.'},relic:{c:'#2f8f9b',g:'*',n:'Relic event',d:'Choose 1 of 3 relics. Mostly green (common), sometimes blue (rare) and very rarely purple (epic). Relics last this run only.'},rest:{c:'#4aa86a',g:'Z',n:'Resting spot',d:'The last rest before the boss. Regain 1 life, or race a short one-skill mini race for a Heavy DNA.'},boss:{c:'#c93a3a',g:'B',n:'Boss race',d:'A tough race over all 4 terrains against 5 rivals, with a named rival.'}};
 var DIFFS={normal:{n:'Normal',m:1.08,coin:3,bonus:0,egg:0},hard:{n:'Hard',m:1.2,coin:4,bonus:2,egg:.35},vhard:{n:'Very hard',m:1.35,coin:5,bonus:4,egg:.6},extreme:{n:'Extreme',m:1.5,coin:7,bonus:6,egg:1}};
 var ROWS=5,LANES=3,LX=[110,260,410];
 function ny(r){return 790-r*128}
@@ -1796,7 +1834,7 @@ var ICONS={
 run:['............','............','...kkk......','..kwwwk.....','..kwwwk.....','..kwwwk.....','..kwwwkkk...','..kwwwwwwk..','.kwwwwwwwwk.','.kwwwwwwwwk.','.kkkkkkkkkk.'],
 climb:['............','......kk....','.....kwwk...','....kwwwwk..','...kwwkwwwk.','..kwwkwwwwwk','.kwwwwwwwwwk','kkkkkkkkkkkk'],
 swim:['............','..kk...kk...','.kwwk.kwwk..','kwkkwkwkkwk.','............','..kk...kk...','.kwwk.kwwk..','kwkkwkwkkwk.'],
-fly:['........kkk.','......kkwwwk','....kkwwwwk.','..kkwwwwwk..','.kwwwwwkk...','kwwwkkk.....','kwkk........','kk..........'],
+fly:['k..........k','kk........kk','kwk......kwk','kwwk....kwwk','kwwwk..kwwwk','kwwwwkkwwwwk','kwkwwwwwwkwk','k.k.kwwk.k.k'],
 chest:['............','..kkkkkkkk..','.kwwwwwwwwk.','.kwwwwwwwwk.','.kkkkwwkkkk.','.kwwwkkwwwk.','.kwwwwwwwwk.','.kkkkkkkkkk.'],
 relic:['....kkkk....','...kwwwwk...','..kwwwwwwk..','.kkkkkkkkkk.','..kwwwwwwk..','...kwwwwk...','....kwwk....','.....kk.....'],
 rest:['..kk....kk..','.kwwk..kwwk.','kwwwwkkwwwwk','kwwwwwwwwwwk','.kwwwwwwwwk.','..kwwwwwwk..','...kwwwwk...','....kwwk....','.....kk.....'],
@@ -1847,7 +1885,7 @@ function renderMap(){
   var h='';for(var i=0;i<3;i++)h+='<span class="'+(i<run.lives?'':'off')+'">&#9829;</span>';$('hearts').innerHTML=h;
   var rb=$('relics');rb.innerHTML='';
   if(!run.relics.length){rb.innerHTML='<span style="font-size:12px;color:#5a6a58">None yet. Find them in chests and relic events.</span>'}
-  run.relics.forEach(function(id){var R=RELIC_BY[id],d=document.createElement('div');d.className='relic';d.tabIndex=0;d.style.background=RCOL[R.r];d.textContent=R.n.charAt(0);d.dataset.tip=R.n+' ('+R.r+')\n'+R.d;rb.appendChild(d)});
+  run.relics.forEach(function(id){var R=RELIC_BY[id],d=document.createElement('div');d.className='relic';d.tabIndex=0;d.style.background='#fff7e0';d.innerHTML=relicIcon(R.r,2);d.dataset.tip=R.n+' ('+R.r+')\n'+R.d;rb.appendChild(d)});
   renderInfo();setButtons();
 }
 function renderInfo(){
@@ -1906,8 +1944,13 @@ function startNode(r,l){
   var n=nodeAt(r,l),run=state.run;if(!isAvail(r,l)||busy)return;
   if(n.t==='race'||n.t==='boss')return startRace(n);
   if(n.t==='rest'){
-    var gain=run.lives<3;if(gain)run.lives++;
-    completeNode(n);toast(gain?'You rested and regained 1 life.':'You rested. Lives are already full.');renderMap();return;
+    var box=document.createElement('div');
+    box.innerHTML='<p>Take a rest, or race a <b>mini race</b> instead. Mini races are half as long and 100% one skill. Finish 1st to win 1 Heavy DNA of that skill. You never lose a life in a mini race, but you do not regain one either.</p><div class="pick"></div>';
+    ['run','climb','swim','fly'].forEach(function(st){var b=document.createElement('button');b.type='button';
+      b.innerHTML='<span class="chip"></span><span><b></b><br><small></small></span>';b.querySelector('.chip').style.background='#fff7e0';b.querySelector('.chip').innerHTML=dnaIcon(LEAN_DNA[st],3);b.querySelector('.chip').style.cssText='width:auto;height:auto;border:0;flex:none;background:none';
+      b.querySelector('b').textContent='Mini '+LEAN[st].n+' race';b.querySelector('small').textContent='Win: 1 Heavy '+ANIMALS[LEAN_DNA[st]].n+' DNA (+3 '+LEAN[st].n+')';
+      b.addEventListener('click',function(){closeModal();startRace({t:'race',lean:st,mini:true,r:n.r,l:n.l,rest:n})});box.querySelector('.pick').appendChild(b)});
+    openModal('Resting spot',box,[{l:'Not now',fn:null},{l:'Rest (+1 life)',go:1,fn:function(){var gain=run.lives<3;if(gain)run.lives++;completeNode(n);toast(gain?'You rested and regained 1 life.':'You rested. Lives are already full.');renderMap();renderPanel()}}]);return;
   }
   if(n.t==='chest'){
     var coins=rint(5,15),got='';state.coins+=coins;
@@ -1919,7 +1962,7 @@ function startNode(r,l){
     for(var tries=0;tries<30&&opts.length<3;tries++){var rr0=Math.random(),rar=rr0<.64?'green':rr0<.93?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0&&opts.indexOf(x)<0});if(pl.length)opts.push(pickOf(pl))}
     if(!opts.length){completeNode(n);toast('No new relics left. You found 20 coins instead.');state.coins+=20;renderMap();renderEggs();return}
     var box=document.createElement('div');box.innerHTML='<p>Choose 1 relic. It lasts for this run.</p><div class="pick"></div>';
-    opts.forEach(function(R){var b=document.createElement('button');b.type='button';b.innerHTML='<span class="chip"></span><span><b></b><br><small></small></span>';b.querySelector('.chip').style.background=RCOL[R.r];b.querySelector('b').textContent=R.n+' ('+R.r+')';b.querySelector('small').textContent=R.d;
+    opts.forEach(function(R){var b=document.createElement('button');b.type='button';b.innerHTML='<span class="chip"></span><span><b></b><br><small></small></span>';b.querySelector('.chip').style.background='#fff7e0';b.querySelector('.chip').innerHTML=relicIcon(R.r,3);b.querySelector('.chip').style.cssText='width:auto;height:auto;border:0;flex:none;background:none';b.querySelector('b').textContent=R.n+' ('+R.r+')';b.querySelector('small').textContent=R.d;
       b.addEventListener('click',function(){run.relics.push(R.id);completeNode(n);closeModal();toast('Took '+R.n);renderMap()});box.querySelector('.pick').appendChild(b)});
     openModal('Relic event',box,[]);
   }
@@ -1939,6 +1982,7 @@ function speedOf(v){return 2+1.1*Math.sqrt(Math.max(0,v))}
 function disposeTree(o){o.traverse(function(n){if(n.geometry&&!SHARED.has(n.geometry))n.geometry.dispose();if(n.material){var ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(function(m){if(m.map)m.map.dispose();m.dispose()})}})}
 function keyName(e){return e.key===' '?'Space':(e.key.length===1?e.key.toUpperCase():e.key)}
 function makeTerrain(node,isBoss){
+  if(node.mini)return[node.lean,node.lean,node.lean,node.lean,node.lean];
   if(isBoss)return['run','run','climb','climb','swim','swim','fly','fly'];
   if(node.lean2){var mix=nodeLeans(node).sort(function(){return Math.random()-.5}),t2=[];for(var j2=0;j2<9;j2++)t2.push(mix[j2%mix.length]);t2.sort(function(){return Math.random()-.5});t2.splice(rint(1,9),0,pickOf(['run','climb','swim','fly']));return t2}
   var lean=node.lean,t=[],others=['run','climb','swim','fly'].filter(function(x){return x!==lean});
@@ -2094,7 +2138,7 @@ function startRace(node){
     var nrec={id:'n'+i,seed:Math.floor(Math.random()*1e9),align:Math.round((Math.random()-.5)*30),stats:sv,dna:{},equip:npcEquip()};
     var nm=createMonster(nrec);nm.root.userData.sc=.8;raceG.add(nm.root);
     var ns=5+Math.random()*35,nn=3+Math.random()*2;
-    R.racers.push({name:(isBoss&&i===0)?'Rex (rival)':names[i],you:false,mon:nm,x:0,y:0,z:RLANES[i+1],lane:i+1,ph:Math.random()*6,sp:0,fin:false,time:0,anim:Math.random()*6,slowUntil:0,dashUntil:0,dashAt:3+Math.random()*5,nS:ns,nE:ns+nn,base:base,pitch:0,col:'#'+new THREE.Color(NPCCOL[i]).getHexString()});
+    R.racers.push({name:(isBoss&&i===0)?'Rex (rival)':names[i],you:false,mon:nm,x:0,y:0,z:RLANES[i+1],lane:i+1,ph:Math.random()*6,sp:0,fin:false,time:0,anim:Math.random()*6,slowUntil:0,dashUntil:0,dashAt:1e9,nS:ns,nE:ns+nn,base:base,pitch:0,col:'#'+new THREE.Color(NPCCOL[i]).getHexString()});
   }
   var mk=mesh(new THREE.ConeGeometry(.35,.7,4).rotateX(Math.PI),new THREE.MeshBasicMaterial({color:0xffc83d}),null,[0,3,RLANES[0]],false);raceG.add(mk);R.marker=mk;
   var offs=[0,1.5,3,4.5,6,7.5].sort(function(){return Math.random()-.5});R.racers.forEach(function(r,i){r.x=-offs[i]});R.camX=R.racers[0].x+4;
@@ -2113,7 +2157,7 @@ function showIntro(){
   var el=$('rintro'),cnt={};R.terr.forEach(function(t){cnt[t]=(cnt[t]||0)+1});
   var strip=R.terr.map(function(t){return'<span style="background:'+LEAN[t].c+'">'+LEAN[t].g+'</span>'}).join('');
   var lines=Object.keys(cnt).map(function(t){var v=R.rec.stats[t]+R.fx.b[t];return'<li><span class="chip" style="background:'+LEAN[t].c+'"></span>'+LEAN[t].n+' x'+cnt[t]+' ('+Math.round(cnt[t]/R.terr.length*100)+'%) · your '+LEAN[t].n+' '+fmt(v)+'</li>'}).join('');
-  el.innerHTML='<h2>'+(R.isBoss?'Boss race · '+DIFFS[R.diff].n:nodeLeans(R.node).map(function(x){return LEAN[x].n}).join(' + ')+' race')+(R.world>1?' · '+WNAME[R.world]:'')+'</h2><div class="sections">'+strip+'</div><ul class="tl">'+lines+'</ul>'+
+  el.innerHTML='<h2>'+(R.isBoss?'Boss race · '+DIFFS[R.diff].n:nodeLeans(R.node).map(function(x){return LEAN[x].n}).join(' + ')+(R.node.mini?' mini race':' race'))+(R.world>1?' · '+WNAME[R.world]:'')+'</h2><div class="sections">'+strip+'</div><ul class="tl">'+lines+'</ul>'+
    '<p>Climb sections are a vertical wall straight up. Your monster runs by itself. <b>Hold nitro</b> to burst ahead while your nitro tank lasts (it never refills). <b>Tap dash</b> for a short boost every '+R.dashCd.toFixed(1)+' seconds'+(R.dashCd<6?' (love bonus!)':'')+'.</p>'+
    '<div class="keys"><button type="button" id="kb-nitro"></button><button type="button" id="kb-dash"></button></div>'+
    '<div class="mact"><button type="button" class="go" id="race-start">Start race</button></div>';
@@ -2143,8 +2187,7 @@ function raceStep(dt){
       if(nOn)r.nitro=Math.max(0,r.nitro-dt);
       r.dOn=dOn;r.nOn=nOn;sp=speedOf(effStat(t,dOn))*(1+(dOn?.1:0)+(nOn?.3:0));
     }else{
-      if(R.t>=r.dashAt){r.dashUntil=R.t+2;r.dashAt=R.t+6+Math.random()*4}
-      var d2=R.t<r.dashUntil,n2=R.t>=r.nS&&R.t<r.nE;
+      var d2=false,n2=R.t>=r.nS&&R.t<r.nE;
       sp=r.base[t]*(1+(d2?.1:0)+(n2?.3:0))*(1+.05*Math.sin(R.t*.9+r.ph));
       if(R.t<r.slowUntil)sp*=.8;r.dOn=d2;r.nOn=n2;
     }
@@ -2288,6 +2331,11 @@ function summarize(rw){
   return lines;
 }
 function raceFinished(res){
+  if(res.node.mini){
+    var mn=res.node,wonM=res.rank===1,dk=LEAN_DNA[mn.lean];if(wonM)addMat(dk,'heavy',1);completeNode(mn.rest);
+    var mh='<p><b>You finished '+ord(res.rank)+' of 6.</b> '+(wonM?'You won! Reward: 1 Heavy '+ANIMALS[dk].n+' DNA.':'No reward this time. The rest spot is used up.')+'</p><ul class="lanes">'+res.order.map(function(o,i){return'<li class="'+(o.you?'you':'')+'"><span>'+(i+1)+'. '+o.name+'</span><span></span><span class="rt">'+fmt(o.time)+'s</span></li>'}).join('')+'</ul>';
+    openModal('Mini race results',mh,[{l:'Continue',go:1,fn:function(){renderMap();renderPanel()}}]);renderDNA();return;
+  }
   var run=state.run,n=res.node,isBoss=n.t==='boss',rank=res.rank,rw=rewardsFor(res),won=rank<=3;
   rw.mats.forEach(function(m){addMat(m.k,m.tier,m.n)});state.coins+=rw.coins;rw.eggs.forEach(function(e){state.eggs[e]++});rw.fruits.forEach(function(f){state.fruits[f]=(state.fruits[f]||0)+1});
   if(isBoss&&won&&res.diff==='normal')state.bossFirst[run.world||1]=true;
@@ -2398,7 +2446,7 @@ function start(d){
   if(!state.soulSeen&&state.monsters.some(function(m){return soulTotals(m).total>0})){pulseSoul();setTimeout(function(){toast('New: Soul Link! Open it to dress your monster with the Souls it has unlocked.')},1400)}
   requestAnimationFrame(frame);
 }
-window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip};
+window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon};
 if(hot&&hot.ready)hot.ready(function(d){start(d)});else start(null);
 })();
 </script>
