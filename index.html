@@ -209,6 +209,7 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
 .mact button{padding:9px 14px;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;font-weight:800;font-size:14px}
 .mact button.go{background:var(--gold)}
 .mact button:active{transform:translate(3px,3px);box-shadow:none}
+.lovelost{text-align:center;margin:4px 0}
 .pick{display:grid;gap:8px;margin-top:8px}
 .pick button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px;border:3px solid var(--ink);background:#fff}
 .pick button:hover{background:var(--cream-2)}
@@ -506,7 +507,14 @@ function stepParticles(dt){
 }
 
 /* hearts */
-var HEARTS=[],heartGeo=(function(){var h=new THREE.Shape();h.moveTo(0,.25);h.bezierCurveTo(0,.25,-.1,.5,-.35,.5);h.bezierCurveTo(-.7,.5,-.7,.12,-.7,.12);h.bezierCurveTo(-.7,-.1,-.5,-.34,0,-.6);h.bezierCurveTo(.5,-.34,.7,-.1,.7,.12);h.bezierCurveTo(.7,.12,.7,.5,.35,.5);h.bezierCurveTo(.1,.5,0,.25,0,.25);return new THREE.ShapeGeometry(h)})();
+var HEARTS=[],heartShape=(function(){var h=new THREE.Shape();h.moveTo(0,.25);h.bezierCurveTo(0,.25,-.1,.5,-.35,.5);h.bezierCurveTo(-.7,.5,-.7,.12,-.7,.12);h.bezierCurveTo(-.7,-.1,-.5,-.34,0,-.6);h.bezierCurveTo(.5,-.34,.7,-.1,.7,.12);h.bezierCurveTo(.7,.12,.7,.5,.35,.5);h.bezierCurveTo(.1,.5,0,.25,0,.25);return h})(),heartGeo=new THREE.ShapeGeometry(heartShape),brokenL,brokenR;
+(function(){
+  var pts=heartShape.getPoints(10),ti=0;pts.forEach(function(p,i){if(p.y<pts[ti].y)ti=i});
+  var zig=[[0,-.6],[.1,-.36],[-.05,-.16],[.1,.04],[0,.25]];
+  var L=pts.slice(0,ti+1).concat(zig.slice(1).map(function(z){return new THREE.Vector2(z[0],z[1])}));
+  var Rr=pts.slice(ti).concat(zig.slice(0,4).reverse().map(function(z){return new THREE.Vector2(z[0]+.04,z[1])}));
+  brokenL=new THREE.ShapeGeometry(new THREE.Shape(L));brokenR=new THREE.ShapeGeometry(new THREE.Shape(Rr));
+})();
 (function(){for(var i=0;i<40;i++){var m=new THREE.Mesh(heartGeo,new THREE.MeshBasicMaterial({color:i%3?0xff6f9c:0xffa6c4,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.visible=false;scene.add(m);HEARTS.push({m:m,life:0,max:1,v:new V3(),s:.3,ph:0})}})();
 var hpc=0;
 function spawnHeart(pos,size){var h=HEARTS[hpc=(hpc+1)%HEARTS.length];h.m.visible=true;h.m.position.copy(pos);h.life=h.max=1.6+Math.random()*.8;h.v.set((Math.random()-.5)*.4,.8+Math.random()*.5,(Math.random()-.5)*.3);h.s=(size||.3)*(.8+Math.random()*.5);h.ph=Math.random()*6}
@@ -526,16 +534,17 @@ var RELICS=[
   {id:'grapple',n:'Grappling Gloves',r:'green',fx:{climb:3},d:'+3 climb'},
   {id:'flipper',n:'Flipper Fins',r:'green',fx:{swim:3},d:'+3 swim'},
   {id:'feather',n:'Feathered Cap',r:'green',fx:{fly:3},d:'+3 fly'},
-  {id:'cloud',n:'Cloudstep Anklet',r:'green',cloud:1,d:'Your dash turns into flying for its duration'},
+  {id:'cloud',n:'Cloudstep Anklet',r:'green',cloud:1,d:'Your dash is 10% faster in Fly sections (+20% instead of +10%)'},
   {id:'wind',n:"Wind Runner's Staff",r:'blue',fx:{run:6},d:'+6 run'},
   {id:'pick',n:'Mountain Goat Pickaxe',r:'blue',fx:{climb:6},d:'+6 climb'},
   {id:'trident',n:'Tidal Trident',r:'blue',fx:{swim:6},d:'+6 swim'},
   {id:'hawk',n:'Skyhawk Feather',r:'blue',fx:{fly:6},d:'+6 fly'},
   {id:'shadow',n:'Shadow Scroll',r:'blue',wall:1,d:'Climbing sections use your run stat, like a wall-running ninja'},
-  {id:'beans',n:'Stinky Beans',r:'blue',beans:1,d:'Every 7s a gas cloud slows racers behind you by 20% for 1s'},
+  {id:'beans',n:'Stinky Beans',r:'blue',beans:1,d:'Every 5s a gas cloud slows racers behind you by 20% for 1s'},
   {id:'crest',n:"Champion's Crest",r:'purple',fx:{run:6,climb:6,swim:6,fly:6},d:'+6 to run, climb, swim and fly'},
   {id:'lungs',n:'Bottomless Lungs',r:'purple',nitro:3,d:'+3 seconds of nitro'},
-  {id:'storm',n:'Storm Cloud Charm',r:'purple',storm:1,d:'Each dash zaps every NPC: 20% slow for 2s'}
+  {id:'storm',n:'Storm Cloud Charm',r:'purple',storm:1,d:'Each dash zaps every NPC: 20% slow for 2s'},
+  {id:'gust',n:'Gale Gust Charm',r:'purple',gust:1,d:'While you fly, a gust refills your nitro: every second in a Fly section gives back 0.5s of nitro'}
 ];
 var RELIC_BY={};RELICS.forEach(function(r){RELIC_BY[r.id]=r});
 var RCOL={green:'#3fbf6a',blue:'#3a8de0',purple:'#9b59e6'};
@@ -565,12 +574,12 @@ function genName(seed){var r=rng(seed*7+3),n=2+(r()<.35?1:0),s='';for(var i=0;i<
 function wingSet(X,k,cols,o){
   o=o||{};var n=o.n||5,sz=(o.size||1)*k;
   [-1,1].forEach(function(s){
-    var g=new THREE.Group();g.position.set(s*X.bx*.66,.86,-X.bz*.7);g.rotation.y=s*.5;g.userData.s=s;
+    var g=new THREE.Group();g.position.set(s*X.bx*.5,.62,-X.bz*1.05);g.rotation.y=s*.3;g.userData.s=s;var q=new THREE.Group();q.rotation.x=-1.3;g.add(q);
     for(var i=0;i<n;i++){
       var phi=.1+i*(1.15/Math.max(1,n-1)),len=(.5+.1*i)*sz;
-      var f=new THREE.Mesh(G.feather,X.fm(cols[i%cols.length]));f.scale.set(.12*sz+.04,len*1.3,.03);f.rotation.z=s*(phi-Math.PI/2);f.castShadow=true;g.add(f);
+      var f=new THREE.Mesh(G.feather,X.fm(cols[i%cols.length]));f.scale.set(.2*sz+.05,len*1.3,.03);f.rotation.z=s*(phi-Math.PI/2);f.castShadow=true;q.add(f);
     }
-    var base=new THREE.Mesh(G.sph,X.fm(cols[0]));base.scale.set(.12*sz,.1*sz,.08);g.add(base);
+    var base=new THREE.Mesh(G.sph,X.fm(cols[0]));base.scale.set(.12*sz,.1*sz,.08);q.add(base);
     X.fgBody.add(g);X.wings.push(g);
   });
 }
@@ -670,7 +679,7 @@ function tailBall(X,col,r,y){var m=X.mk(G.ico2,X.fm(col),[r,r,r]);m.position.set
 function backSpikes(X,col,n,len,y0,y1){for(var i=0;i<n;i++){var m=X.mk(G.cone4,X.fm(col),[.07,len*(1-i*.08),.07]);var t=n>1?i/(n-1):0;m.position.set(0,y0+(y1-y0)*t,-X.bz*(.95-.1*t));m.rotation.x=-.9;X.fgBody.add(m)}}
 function stripeBody(X,col,rows,wid){var st=X.fm(col);for(var row=0;row<rows;row++)[-1,1].forEach(function(s){var m=X.mk(G.sph,st,[wid||.18,.032,.02],false);X.put(X.fgBody,m,X.onBody(s*.78,-.5+row*(1/(rows-1||1))*1.0,.015));m.rotateZ(.25*s)})}
 function batWingMesh(X,col,s,sc){var m=new THREE.Mesh(G.batWing,std(col,{side:THREE.DoubleSide,flatShading:true}));X.extra.push(m.material);m.scale.set(s*sc,sc,1);return m}
-function wingMount(X,s,fn){var g=new THREE.Group();g.position.set(s*X.bx*.66,.88,-X.bz*.7);g.rotation.y=s*.5;g.userData.s=s;fn(g,s);X.fgBody.add(g);X.wings.push(g);return g}
+function wingMount(X,s,fn){var g=new THREE.Group();g.position.set(s*X.bx*.5,.64,-X.bz*1.05);g.rotation.y=s*.3;g.userData.s=s;var q=new THREE.Group();q.rotation.x=-1.3;g.add(q);fn(q,s);X.fgBody.add(g);X.wings.push(g);return g}
 G.glide=(function(){var pts=[[0,.32],[.5,.6],[.98,.34],[1.04,-.18],[.7,-.52],[.28,-.34],[0,-.28]].map(function(p){return new THREE.Vector2(p[0],p[1])});var g=new THREE.ShapeGeometry(new THREE.Shape(pts));SHARED.add(g);return g})();
 G.glideS=(function(){var pts=[[0,0],[.42,-.04],[.55,-.3],[.46,-.58],[.14,-.5],[0,-.3]].map(function(p){return new THREE.Vector2(p[0],p[1])});var g=new THREE.ShapeGeometry(new THREE.Shape(pts));SHARED.add(g);return g})();
 function glideMesh(X,geo,col,s,sc){var m=new THREE.Mesh(geo,std(col,{side:THREE.DoubleSide,flatShading:true}));X.extra.push(m.material);m.scale.set(s*sc,sc,1);return m}
@@ -716,7 +725,7 @@ var SOULS={
   ears:['Tiger Ears',function(X){earsOf(X,{geo:G.ico2,col:0xf2923a,inner:0xfffaf0,w:.17,h:.17,d:.08,x:.62,y:.78,out:.4})}],
   face:['Tiger Muzzle and Fangs',function(X){muzzle(X,0xfffaf0,.27,.16,.15,.2,.045);nose(X,0xff8fa3,.05,.29,.14);fangs(X,0xffffff,1.3);var st=X.fm(0x2a1a2e);for(var i=-1;i<=1;i++)X.put(X.fgHead,X.mk(G.sph,st,[.045,.16,.02],false),X.onHead(i*.22,.72,.012));[-1,1].forEach(function(s){[-.05,-.22].forEach(function(v,q){var m=X.mk(G.sph,st,[.13,.03,.02],false);X.put(X.fgHead,m,X.onHead(s*.82,v,.012));m.rotateZ(s*(.2+q*.25))})})}],
   arms:['Tiger Paws',function(X){sleeves(X,0xf2923a,1.12,1);armBands(X,0x2a1a2e,[.3,.55],1.02);mitts(X,0xf2923a,.17,.16,.17,.0,.01);X.fgArm.forEach(function(g){for(var j=-1;j<=1;j++){var t=X.mk(G.ico2,X.fm(0xfffaf0),[.04,.035,.04],false);t.position.set(j*.07,-X.L.arm-.1,.12);g.add(t)}})}],
-  chest:['Tiger Stripes',function(X){chestCap(X,0xf2923a,1.2,.1);chestCap(X,0xfffaf0,.7,.15,1.045);stripeBody(X,0x2a1a2e,4,.2);tail(X,[[0,.3,-X.bz*.9],[0,.35,-X.bz-.35],[0,.7,-X.bz-.5],[0,1.0,-X.bz-.25]],.06,X.fm(0xf2923a),X.fm(0x2a1a2e))}],
+  chest:['Tiger Stripes',function(X){chestCap(X,0xf2923a,1.2,.1);chestCap(X,0xfffaf0,.7,.15,1.045);stripeBody(X,0x2a1a2e,4,.2);tail(X,[[0,.34,-X.bz*.9],[0,.26,-X.bz-.2],[.03,.14,-X.bz-.3],[.2,.07,-X.bz-.28],[.36,.1,-X.bz-.12]],.06,X.fm(0xf2923a),X.fm(0x2a1a2e))}],
   feet:['Tiger Claws',function(X){shoe(X,0xf2923a,1.05,1,1.1,.0);footBumps(X,0xfffaf0,3,.05,.02);footCones(X,0xffffff,3,.08,.022,.02,-.03,Math.PI/2+.4)}]
  }},
  pegasus:{n:'Pegasus',req:['run','fly'],tier:'Two-stat mix',wings:true,col:'#ffffff',parts:{
@@ -776,7 +785,7 @@ var SOULS={
   ears:['Round Squirrel Ears',function(X){earsOf(X,{geo:G.ico2,col:0x9a8268,inner:0xf3e8d2,w:.15,h:.19,d:.08,x:.6,y:.82,out:.3});[-1,1].forEach(function(s){var t=X.mk(G.cone4,X.fm(0x4a3a30),[.04,.14,.04],false);t.position.set(s*(X.a*.6+.1),X.b*.8+.27,-X.c*.05);t.rotation.z=-s*.4;X.fgHead.add(t)})}],
   face:['Squirrel Muzzle',function(X){eyeRings(X,0x4a3a30,2.1);muzzle(X,0xf3e8d2,.2,.13,.13,.22,.04);nose(X,0xff8fa3,.04,.3,.12);[-1,1].forEach(function(s){var t=X.mk(G.sph,X.fm(0xffffff),[.03,.05,.02],false);X.put(X.fgHead,t,X.onHead(s*.045,X.L.my+.04,.09))});whisk(X,0x4a3a30,2,.2,X.L.my+.22,.24)}],
   arms:['Gliding Squirrel Arms',function(X){sleeves(X,0x9a8268,1.0,1);mitts(X,0x9a8268,.15,.13,.15,.0,.0);X.fgArm.forEach(function(g,i){var s=i?1:-1;var m=glideMesh(X,G.glideS,0xb8a285,s,.85);m.position.set(s*.05,-.02,-.01);g.add(m)})}],
-  chest:['Fluffy Squirrel Chest',function(X){chestCap(X,0xf3e8d2,1.05,.1);puffsOnBody(X,0xf3e8d2,[[-.5,.7],[0,.82],[.5,.7]],.1);[[0,.34,-.55,.17,0x9a8268],[0,.62,-.72,.2,0xb8a285],[0,.96,-.7,.22,0x9a8268],[0,1.28,-.55,.19,0xb8a285]].forEach(function(p){var m=X.mk(G.ico2,X.fm(p[4]),[p[3],p[3]*1.2,p[3]]);m.position.set(p[0],p[1],p[2]-X.bz*.55);X.fgBody.add(m)})}],
+  chest:['Fluffy Squirrel Chest',function(X){chestCap(X,0xf3e8d2,1.05,.1);puffsOnBody(X,0xf3e8d2,[[-.5,.7],[0,.82],[.5,.7]],.1);[[.3,-1.0,.16,0x9a8268],[.48,-1.6,.2,0xb8a285],[.66,-2.15,.22,0x9a8268],[.8,-2.65,.19,0xb8a285]].forEach(function(p){var m=X.mk(G.ico2,X.fm(p[3]),[p[2],p[2]*1.1,p[2]]);m.position.set(0,p[0],p[1]*X.bz);X.fgBody.add(m)})}],
   feet:['Squirrel Feet',function(X){shoe(X,0x9a8268,1.0,.9,1.0,.0);footCones(X,0x4a3a30,3,.07,.02,.0,-.03,Math.PI/2+.4);X.fgFoot.forEach(function(g){var f=X.mk(G.ico2,X.fm(0xf3e8d2),[.16,.07,.14],false);f.position.set(0,.06,-.02);g.add(f)})}],
   wings:['Flying Squirrel Gliding Membrane',function(X){[-1,1].forEach(function(s){wingMount(X,s,function(g){var m=glideMesh(X,G.glide,0xb8a285,s,1.3);g.add(m);var e=glideMesh(X,G.glide,0xf3e8d2,s,1.12);e.position.z=.004;e.position.y=-.01;g.add(e)})})}]
  }},
@@ -901,6 +910,11 @@ function createMonster(rec){
   /* halo, horns, aura */
   var halo=new THREE.Group();halo.position.y=b+.42;
   var ring=mesh(new THREE.TorusGeometry(.52,.07,6,22),mats.gold,null,null,false);ring.rotation.x=Math.PI/2;halo.add(ring);halo.scale.setScalar(.001);halo.visible=false;head.add(halo);
+  var loveH=new THREE.Mesh(heartGeo,M(new THREE.MeshBasicMaterial({color:0xff6f9c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false})));loveH.visible=false;loveH.renderOrder=5;head.add(loveH);
+  var hateH=new THREE.Group();hateH.visible=false;hateH.renderOrder=5;head.add(hateH);var hateM=M(new THREE.MeshBasicMaterial({color:0x8a4fd8,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+  var hL=new THREE.Mesh(brokenL,hateM),hR=new THREE.Mesh(brokenR,hateM);hateH.add(hL);hateH.add(hR);
+  var hAura=new THREE.Mesh(G.sph,M(new THREE.MeshBasicMaterial({color:0x6a2cc0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide})));hAura.scale.set(1.5,1.85,1.5);hAura.position.y=1.15;hAura.visible=false;root.add(hAura);
+  var lvS=0,hvS=0,hAS=0,hT=0,headTop=b;
   var hornG=new THREE.Group();hornG.scale.setScalar(.001);hornG.visible=false;head.add(hornG);
   [-1,1].forEach(function(s){
     var pv=new THREE.Group();pv.position.set(s*a*.5,b*.82,.1);pv.rotation.z=-s*.5;pv.rotation.x=-.2;hornG.add(pv);
@@ -1016,9 +1030,18 @@ function createMonster(rec){
       }
       var love=rec.love||0;
       if(love>=50){heartT-=dt;if(heartT<=0){heartT=lerp(2.4,.3,(love-50)/50)*(.7+Math.random()*.6);spawnHeart(head.localToWorld(new V3((Math.random()-.5)*2.6,(Math.random()*1.4)-.4,(Math.random()-.5)*1.6)),.28)}}
+      var hate=love<0?-love:0;
+      lvS=lerp(lvS,love>=80?1:love>=40?.5:0,Math.min(1,dt*3));hvS=lerp(hvS,hate>=80?1:hate>=40?.5:0,Math.min(1,dt*3));hAS=lerp(hAS,ss(hate,50,60),Math.min(1,dt*2));
+      var hty=headTop+.62+haloS*.45+Math.sin(t*2.1)*.05;
+      loveH.visible=lvS>.02;
+      if(loveH.visible){var lsz=lvS<=.5?lerp(.001,.3,lvS*2):lerp(.3,.62,(lvS-.5)*2);loveH.scale.setScalar(lsz);loveH.material.opacity=lvS<=.5?.32*lvS*2:lerp(.32,.6,(lvS-.5)*2);loveH.position.set(0,hty,0);loveH.rotation.z=Math.sin(t*1.7)*.12}
+      hateH.visible=hvS>.02;
+      if(hateH.visible){var hsz=hvS<=.5?lerp(.001,.3,hvS*2):lerp(.3,.62,(hvS-.5)*2);hateH.scale.setScalar(hsz);hateM.opacity=hvS<=.5?.38*hvS*2:lerp(.38,.65,(hvS-.5)*2);hateH.position.set(0,hty,0);hateH.rotation.z=Math.sin(t*1.5)*.1;var sp2=.04+Math.sin(t*3)*.015;hL.position.x=-sp2;hR.position.x=sp2;hL.rotation.z=.1;hR.rotation.z=-.1}
+      hAura.visible=hAS>.02;if(hAura.visible){hAura.material.opacity=hAS*.16*(.85+Math.sin(t*2.2)*.15);hAura.scale.set(1.5+Math.sin(t*1.7)*.05,1.85,1.5+Math.sin(t*1.7)*.05)}
+      if(hate>=50){hT-=dt;if(hT<=0){hT=lerp(.22,.07,(hate-50)/50);head.localToWorld(tmpV.set((Math.random()-.5)*2.4,-.6+Math.random()*1.5,-.2-Math.random()*1.0));spawn(tmpV,Math.random()<.5?0x4a1f7a:0x9b59e6,{vy:.55,spread:.2,g:-.3,life:1.2,size:1.5,spin:1})}}
       /* halo, horns, aura */
       haloS=lerp(haloS,ss(shown,78,86),Math.min(1,dt*3));hornS=lerp(hornS,ss(-shown,78,86),Math.min(1,dt*3));
-      halo.visible=haloS>.02;halo.scale.setScalar(Math.max(.001,haloS));halo.position.y=b+.42+Math.sin(t*2.4)*.04;halo.rotation.z=Math.sin(t*1.6)*.1;halo.rotation.x=Math.sin(t*1.9)*.08;
+      halo.visible=haloS>.02;halo.scale.setScalar(Math.max(.001,haloS));halo.position.y=headTop+.42+Math.sin(t*2.4)*.04;halo.rotation.z=Math.sin(t*1.6)*.1;halo.rotation.x=Math.sin(t*1.9)*.08;
       mats.gold.emissiveIntensity=.7+Math.sin(t*3)*.25;
       hornG.visible=hornS>.02;hornG.scale.setScalar(Math.max(.001,hornS));
       var al=ss(Math.abs(shown),90,100),holy=shown>0;
@@ -1120,7 +1143,7 @@ function renderDNA(){
     if(!matCount(k))return;any=true;var A=ANIMALS[k],li=document.createElement('li');
     var stats=Object.keys(A.s).map(function(s){return STATN[s]}).join(' + ');
     li.innerHTML='<i class="dpx">'+dnaIcon(k,3)+'</i><span class="dn"></span><span class="dt"></span>';li.querySelector('.dn').textContent=A.n+' DNA';
-    li.querySelector('.dt').textContent=stats+(Object.keys(A.s).length>1?' (half each)':'')+(A.rare?' · super rare, +1 stamina':'');
+    li.querySelector('.dt').textContent=stats+(Object.keys(A.s).length>1?' (half each)':'')+(A.rare?' · boss reward, +1 stamina (max 8)':'');
     (A.rare?['light']:TIERS).forEach(function(t){var n=(state.mats[k]||{})[t]||0;if(!n)return;var bt=document.createElement('button');bt.type='button';bt.dataset.dna=k+':'+t;bt.textContent=(A.rare?'Use':TIERN[t])+' ×'+n;bt.setAttribute('aria-label','Feed '+t+' '+A.n+' DNA, '+n+' owned');li.appendChild(bt)});
     ul.appendChild(li);
   });
@@ -1139,8 +1162,8 @@ function renderPanel(){
       li.children[0].textContent=s[1];li.querySelector('i').style.background=s[2];var p=li.querySelector('.plus');p.textContent='+';p.dataset.stat=s[0];p.setAttribute('aria-label','Add 1 '+s[1]+' for testing');ul.appendChild(li)});
   }
   if(!$('love-row')){var lr=document.createElement('li');lr.id='love-row';lr.innerHTML='<span>'+heartIcon(2)+'Love</span><div class="bar"><i></i></div><output></output><span></span>';ul.appendChild(lr)}
-  var lv=m.love||0,lrow=$('love-row');lrow.querySelector('i').style.width=clamp(lv,2,100)+'%';lrow.querySelector('output').textContent=Math.round(lv);
-  $('lovenote').textContent='Dash cooldown '+dashCdFor(m).toFixed(1)+'s (down to 3.0s at 100 love, -5% per 10). '+(lv>=50?'Hearts float around your monster!':'Hearts start to appear at 50 love.');
+  var lv=m.love||0,lrow=$('love-row');var lbar=lrow.querySelector('.bar'),li2=lrow.querySelector('i');lbar.style.position='relative';lbar.style.background='linear-gradient(90deg,#fff 49%,#1d2b2a 49%,#1d2b2a 51%,#fff 51%)';li2.style.cssText='position:absolute;top:0;bottom:0;'+(lv>=0?'left:50%;width:'+(lv/2)+'%;background:#ff6f9c':'right:50%;width:'+(-lv/2)+'%;background:#8a4fd8');lrow.querySelector('output').textContent=Math.round(lv);lrow.children[0].innerHTML=(lv<0?brokenIcon(2):heartIcon(2))+(lv<0?'Hate':'Love');
+  $('lovenote').textContent='Dash cooldown '+dashCdFor(m).toFixed(1)+'s (down to 3.0s at 100 love, -5% per 10). '+(lv<=-50?' Your monster hates you. A purple aura surrounds it. Feed it fruit to win it back.':lv<=-40?' Your monster is upset: a broken heart floats above its head.':lv>=80?' A big heart floats above its head and hearts float around it!':lv>=50?' Hearts float around your monster!':lv>=40?' A small heart floats above its head. Hearts around it start at 50 love.':' A heart appears above its head at 40 love. Losing races lowers love: -1 per lost race, -2 more when you lose the whole world.');
   STATS.forEach(function(s,i){var li=ul.children[i],v=m.stats[s[0]];li.querySelector('i').style.width=clamp(v/cap*100,3,100)+'%';li.querySelector('output').textContent=fmt(v)});
   renderLooks(m);renderEggs();renderDNA();renderBasket();
 }
@@ -1373,10 +1396,10 @@ function openCodex(){
   h+='</ul><h3 class="cdh">Fruit <small>(shop, feed to raise love)</small></h3><ul class="cdl">';
   FRUITS.forEach(function(f){h+='<li><i class="ic">'+fruitIcon(f,3)+'</i><span><b>'+f.n+'</b> <em>tier '+f.tier+' · '+f.price+' coins</em><br>+'+f.love+' love</span></li>'});
   h+='<li><i class="ic">'+fruitIcon(DBALL,3)+'</i><span><b>Dragon Ball</b> <em>legendary</em><br>Dropped by the Namek boss. +5 to run, climb, swim and fly. No love.</span></li></ul>';
-  h+='<h3 class="cdh">Love</h3><ul class="cdl"><li><i class="ic">'+heartIcon(3)+'</i><span>Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
+  h+='<h3 class="cdh">Love and hate</h3><ul class="cdl"><li><i class="ic">'+brokenIcon(3)+'</i><span>Love goes from -100 to 100. A lost race costs 1 love and losing the whole world costs 2 more. Nothing else lowers it. At -40 a purple broken heart floats above your monster, at -50 a purple aura surrounds it.</span></li><li><i class="ic">'+heartIcon(3)+'</i><span>A small see-through heart floats above the head from 40 love, and a bigger one from 80. Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
   h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
   h+='<h3 class="cdh">Animal DNA <small>(race rewards)</small></h3><ul class="cdl">';
-  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i class="ic">'+dnaIcon(k,3)+'</i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Super rare. +1 stamina.':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
+  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i class="ic">'+dnaIcon(k,3)+'</i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Dropped by every boss win. +1 stamina = +1 second of nitro (stamina max 8 = 10 seconds).':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
   h+='</ul><h3 class="cdh">Animal Souls <small>(Soul Link: every 10 points = 1 Soul, max 5)</small></h3><ul class="cdl">';
   SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+'</b> <em>'+soulReq(id)+' at '+(S.step||10)+(S.req.length>1?' each':'')+'</em><br>'+SLOTS.filter(function(k){return S.parts[k]}).map(function(k){return SLOTN[k]+': '+S.parts[k][0]}).join(' · ')+'</span></li>'});
   h+='</ul>';
@@ -1457,6 +1480,8 @@ injector:{pal:{c:'#e8f6ff',g:'#7ad66a',s:'#c9d2d6'},g:['....oooo....','.....oo..
 };
 function dnaIcon(k,px){var d=DNAPIX[k];return d?iconGrid(d.g,Object.assign({o:'#1d2b2a'},d.pal),px):''}
 function relicIcon(r,px){return iconGrid(ICONS.relic,{k:'#1d2b2a',w:RCOL[r]},px)}
+var BROKEN=['..kk....kk..','.kwwk..kwwk.','kwwwwkkwwwwk','kwwwwwkwwwwk','.kwwwkwwwwk.','..kwwwkwwk..','...kwkwwk...','....kwwk....','.....kk.....'];
+function brokenIcon(px){return iconGrid(BROKEN,{k:'#1d2b2a',w:'#8a4fd8'},px)}
 function heartIcon(px){return iconGrid(ICONS.rest,{k:'#1d2b2a',w:'#ff6f9c'},px)}
 function renderBasket(){
   var ul=$('basket');ul.innerHTML='';var any=false;
@@ -1566,7 +1591,7 @@ function stepFruit(dt){
     return;
   }
   if(!j.applied&&j.t>.3){
-    j.applied=true;var r=cur.rec,old=r.love||0;r.love=Math.min(100,old+j.f.love);
+    j.applied=true;var r=cur.rec,old=r.love||0;r.love=Math.min(100,old+j.f.love);if(old<0&&r.love>=0)toast(r.name+' forgives you a little.');
     if(j.f.id==='dragonball'){
       ['run','climb','swim','fly'].forEach(function(k){r.stats[k]=Math.round((r.stats[k]+5)*10)/10});
       burst(cur.headWorld(),[0xffd93a,0xff9a1a,0xffffff],40,3.2,{g:1,life:1.3,size:1.3});chime([523,659,784,1047,1319,1568]);
@@ -1706,12 +1731,13 @@ function pixTex(k){
 }
 function applyDNA(k,tier){
   var A=ANIMALS[k],r=curRec(),tv=A.rare?1:TIERV[tier],gain=[];
-  Object.keys(A.s).forEach(function(s2){var g=A.s[s2]*tv;r.stats[s2]=Math.round((r.stats[s2]+g)*10)/10;gain.push('+'+fmt(g)+' '+STATN[s2])});
+  Object.keys(A.s).forEach(function(s2){var g=A.s[s2]*tv;r.stats[s2]=Math.round((r.stats[s2]+g)*10)/10;if(s2==='stamina')r.stats[s2]=Math.min(8,r.stats[s2]);gain.push('+'+fmt(g)+' '+STATN[s2])});
   if(!afterStats())toast(r.name+' ate '+A.n+' DNA · '+gain.join(', '));
   save();renderPanel();
 }
 function useDNA(k,tier){
   if(busy||!cur)return;var A=ANIMALS[k],bag=state.mats[k];if(!bag||!bag[tier])return;
+  if(k==='injector'&&curRec().stats.stamina>=8){toast('Stamina is already maxed (8 = 10 seconds of nitro).');return}
   toStage();bag[tier]--;save();renderDNA();busy=true;setButtons();
   var n=A.rare?1:tier==='heavy'?8:tier==='medium'?5:3,items=[],q;
   for(q=0;q<n;q++){
@@ -1913,8 +1939,8 @@ function setMode(m){
 /* ---------- race simulation ---------- */
 var NPC_NAMES=['Bumble','Pip','Nori','Gus','Toki','Mango','Zuzu','Fig','Rolo','Pebble','Sprout','Kiwi','Dot','Moss'];
 function relicFx(){
-  var fx={b:{run:0,climb:0,swim:0,fly:0},nitro:0,wall:0,cloud:0,beans:0,storm:0};
-  (state.run.relics||[]).forEach(function(id){var R=RELIC_BY[id];if(R.fx)Object.keys(R.fx).forEach(function(k){fx.b[k]+=R.fx[k]});if(R.nitro)fx.nitro+=R.nitro;['wall','cloud','beans','storm'].forEach(function(k){if(R[k])fx[k]=1})});
+  var fx={b:{run:0,climb:0,swim:0,fly:0},nitro:0,wall:0,cloud:0,beans:0,storm:0,gust:0};
+  (state.run.relics||[]).forEach(function(id){var R=RELIC_BY[id];if(R.fx)Object.keys(R.fx).forEach(function(k){fx.b[k]+=R.fx[k]});if(R.nitro)fx.nitro+=R.nitro;['wall','cloud','beans','storm','gust'].forEach(function(k){if(R[k])fx[k]=1})});
   return fx;
 }
 function pickW(w){var tot=0,k;for(k in w)tot+=w[k];var r=Math.random()*tot;for(k in w){r-=w[k];if(r<=0)return k}return k}
@@ -1931,12 +1957,14 @@ function rewardsFor(res){
     out.mats.push({k:LEAN_DNA[t],tier:tier,n:1});
   }
   out.coins=Math.round(coins*(W===3?2:W===2?1.5:1));
+  if(rank===1){var have=state.run.relics||[],rr0=Math.random(),rar=rr0<.7?'green':rr0<.94?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0});
+    if(!pl.length)pl=RELICS.filter(function(x){return have.indexOf(x.id)<0});if(pl.length)out.relic=pickOf(pl).id}
   if(isBoss&&top3){
     if(W===2&&((res.diff==='normal'&&!state.bossFirst[2])||Math.random()<.25))out.fruits.push('dragonball');
     if(res.diff==='normal'&&!state.bossFirst[W]){
       out.eggs.push(Math.random()<.5?'light':'dark');for(var g=0;g<6;g++)out.mats.push({k:LEAN_DNA[pickOf(['run','climb','swim','fly'])],tier:'light',n:1});out.glory=true;
     }else if(res.diff!=='normal'&&Math.random()<D.egg)out.eggs.push(pickOf(['basic','light','light','dark','dark']));
-    if(Math.random()<(res.diff==='normal'?.15:.15+D.egg*.2))out.mats.push({k:'injector',tier:'light',n:1});
+    out.mats.push({k:'injector',tier:'light',n:1});
   }
   return out;
 }
@@ -2114,7 +2142,6 @@ function relicList(){return relicFx()}
 function effStat(t,dash){
   var st=R.rec.stats,fx=R.fx,v=st[t]+fx.b[t];
   if(t==='climb'&&fx.wall)v=st.run+fx.b.run;
-  if(fx.cloud&&dash)v=Math.max(v,st.fly+fx.b.fly);
   return v;
 }
 function npcBase(t){var s=0,c=0;R.racers.forEach(function(r){if(!r.you){s+=r.base[t];c++}});return s/c}
@@ -2125,11 +2152,11 @@ function startRace(node){
   var terr=makeTerrain(node,isBoss),fx=relicFx(),st=rec.stats,avg=(st.run+st.climb+st.swim+st.fly)/4;
   var WR=state.run.world||1,center=(isBoss?D.m:.84+.04*node.r)*(WR===3?1.22:WR===2?1.1:1);
   busy=true;setButtons();
-  R={world:WR,node:node,diff:diff,isBoss:isBoss,terr:terr,total:terr.length*SECLEN,fx:fx,racers:[],state:'intro',t:0,ct:3.2,rec:rec,avg:avg,pFin:false,endT:0,bean:7,lastT:'',bigT:0,sweatT:0,hudT:0,az:0,el:.1,zoom:1,dashCd:dashCdFor(rec),fov:34,camX:5,camY:1.5,trailT:0,saved:{fog:[scene.fog.near,scene.fog.far,scene.fog.color.clone()],bg:scene.background.clone(),sun:[sc.left,sc.right,sc.top,sc.bottom]}};
+  R={world:WR,node:node,diff:diff,isBoss:isBoss,terr:terr,total:terr.length*SECLEN,fx:fx,racers:[],state:'intro',t:0,ct:3.2,rec:rec,avg:avg,pFin:false,endT:0,bean:5,lastT:'',bigT:0,sweatT:0,hudT:0,az:0,el:.1,zoom:1,dashCd:dashCdFor(rec),fov:34,camX:5,camY:1.5,trailT:0,saved:{fog:[scene.fog.near,scene.fog.far,scene.fog.color.clone()],bg:scene.background.clone(),sun:[sc.left,sc.right,sc.top,sc.bottom]}};
   buildTrack(terr);
   var names=NPC_NAMES.slice().sort(function(){return Math.random()-.5}),i;
   var pm=createMonster(rec);pm.root.userData.sc=.85;raceG.add(pm.root);
-  var nmax=3+(st.stamina-1)+fx.nitro;
+  var nmax=3+Math.min(7,Math.max(0,st.stamina-1))+fx.nitro;
   R.racers.push({name:rec.name,you:true,mon:pm,x:0,y:0,z:RLANES[0],lane:0,ph:0,sp:0,fin:false,time:0,anim:0,dashUntil:0,dashReady:0,nitro:nmax,nitroMax:nmax,col:'#'+new THREE.Color(0xff7a59).getHexString(),pitch:0});
   for(i=0;i<5;i++){
     var f=center+(Math.random()-.5)*.08,base={},sv={};
@@ -2158,7 +2185,7 @@ function showIntro(){
   var strip=R.terr.map(function(t){return'<span style="background:'+LEAN[t].c+'">'+LEAN[t].g+'</span>'}).join('');
   var lines=Object.keys(cnt).map(function(t){var v=R.rec.stats[t]+R.fx.b[t];return'<li><span class="chip" style="background:'+LEAN[t].c+'"></span>'+LEAN[t].n+' x'+cnt[t]+' ('+Math.round(cnt[t]/R.terr.length*100)+'%) · your '+LEAN[t].n+' '+fmt(v)+'</li>'}).join('');
   el.innerHTML='<h2>'+(R.isBoss?'Boss race · '+DIFFS[R.diff].n:nodeLeans(R.node).map(function(x){return LEAN[x].n}).join(' + ')+(R.node.mini?' mini race':' race'))+(R.world>1?' · '+WNAME[R.world]:'')+'</h2><div class="sections">'+strip+'</div><ul class="tl">'+lines+'</ul>'+
-   '<p>Climb sections are a vertical wall straight up. Your monster runs by itself. <b>Hold nitro</b> to burst ahead while your nitro tank lasts (it never refills). <b>Tap dash</b> for a short boost every '+R.dashCd.toFixed(1)+' seconds'+(R.dashCd<6?' (love bonus!)':'')+'.</p>'+
+   '<p>Climb sections are a vertical wall straight up. Your monster runs by itself. <b>Hold nitro</b> to burst ahead while your nitro tank lasts (it never refills unless a relic helps). Rivals never use nitro or dash. <b>Tap dash</b> for a short boost every '+R.dashCd.toFixed(1)+' seconds'+(R.dashCd<6?' (love bonus!)':'')+'.</p>'+
    '<div class="keys"><button type="button" id="kb-nitro"></button><button type="button" id="kb-dash"></button></div>'+
    '<div class="mact"><button type="button" class="go" id="race-start">Start race</button></div>';
   refreshKeys();el.hidden=false;$('race-start').focus();
@@ -2178,16 +2205,17 @@ function doDash(){
 }
 function raceStep(dt){
   R.t+=dt;var p=R.racers[0],fx=R.fx;
-  if(fx.beans&&!p.fin){R.bean-=dt;if(R.bean<=0){R.bean=7;R.racers.forEach(function(r){if(!r.you&&r.x<p.x)r.slowUntil=Math.max(r.slowUntil,R.t+1)});for(var g=0;g<10;g++)spawn(new V3(p.vx-1,p.y+.5,p.z),0x9bc83a,{vx:-1.5,vy:.6,spread:.5,g:-.2,life:1,size:2.2,spin:2})}}
+  if(fx.beans&&!p.fin){R.bean-=dt;if(R.bean<=0){R.bean=5;R.racers.forEach(function(r){if(!r.you&&r.x<p.x)r.slowUntil=Math.max(r.slowUntil,R.t+1)});for(var g=0;g<10;g++)spawn(new V3(p.vx-1,p.y+.5,p.z),0x9bc83a,{vx:-1.5,vy:.6,spread:.5,g:-.2,life:1,size:2.2,spin:2})}}
   R.racers.forEach(function(r){
     if(r.fin){r.sp*=Math.pow(.25,dt);r.x+=r.sp*dt;return}
     var t=terrAt(r.x),sp;
     if(r.you){
       var dOn=R.t<r.dashUntil,nOn=held.nitro&&r.nitro>0;
       if(nOn)r.nitro=Math.max(0,r.nitro-dt);
-      r.dOn=dOn;r.nOn=nOn;sp=speedOf(effStat(t,dOn))*(1+(dOn?.1:0)+(nOn?.3:0));
+      r.dOn=dOn;r.nOn=nOn;sp=speedOf(effStat(t,dOn))*(1+(dOn?.1+(R.fx.cloud&&t==='fly'?.1:0):0)+(nOn?.3:0));
+      if(R.fx.gust&&t==='fly'&&!r.fin)r.nitro=Math.min(r.nitroMax,r.nitro+.5*dt);
     }else{
-      var d2=false,n2=R.t>=r.nS&&R.t<r.nE;
+      var d2=false,n2=false;
       sp=r.base[t]*(1+(d2?.1:0)+(n2?.3:0))*(1+.05*Math.sin(R.t*.9+r.ph));
       if(R.t<r.slowUntil)sp*=.8;r.dOn=d2;r.nOn=n2;
     }
@@ -2332,30 +2360,42 @@ function summarize(rw){
 }
 function raceFinished(res){
   if(res.node.mini){
-    var mn=res.node,wonM=res.rank===1,dk=LEAN_DNA[mn.lean];if(wonM)addMat(dk,'heavy',1);completeNode(mn.rest);
-    var mh='<p><b>You finished '+ord(res.rank)+' of 6.</b> '+(wonM?'You won! Reward: 1 Heavy '+ANIMALS[dk].n+' DNA.':'No reward this time. The rest spot is used up.')+'</p><ul class="lanes">'+res.order.map(function(o,i){return'<li class="'+(o.you?'you':'')+'"><span>'+(i+1)+'. '+o.name+'</span><span></span><span class="rt">'+fmt(o.time)+'s</span></li>'}).join('')+'</ul>';
+    var mn=res.node,wonM=res.rank===1,dk=LEAN_DNA[mn.lean],mrel=null;if(wonM){addMat(dk,'heavy',1);var rwm=rewardsFor(res);if(rwm.relic){mrel=rwm.relic;state.run.relics.push(mrel)}}completeNode(mn.rest);
+    var mh='<p><b>You finished '+ord(res.rank)+' of 6.</b> '+(wonM?'You won! Reward: 1 Heavy '+ANIMALS[dk].n+' DNA'+(mrel?' and the relic '+RELIC_BY[mrel].n+' ('+RELIC_BY[mrel].r+')':'')+'.':'No reward this time. The rest spot is used up.')+'</p><ul class="lanes">'+res.order.map(function(o,i){return'<li class="'+(o.you?'you':'')+'"><span>'+(i+1)+'. '+o.name+'</span><span></span><span class="rt">'+fmt(o.time)+'s</span></li>'}).join('')+'</ul>';
     openModal('Mini race results',mh,[{l:'Continue',go:1,fn:function(){renderMap();renderPanel()}}]);renderDNA();return;
   }
   var run=state.run,n=res.node,isBoss=n.t==='boss',rank=res.rank,rw=rewardsFor(res),won=rank<=3;
+  if(rw.relic)state.run.relics.push(rw.relic);
   rw.mats.forEach(function(m){addMat(m.k,m.tier,m.n)});state.coins+=rw.coins;rw.eggs.forEach(function(e){state.eggs[e]++});rw.fruits.forEach(function(f){state.fruits[f]=(state.fruits[f]||0)+1});
   if(isBoss&&won&&res.diff==='normal')state.bossFirst[run.world||1]=true;
   if(isBoss&&won)state.unlocked=Math.max(state.unlocked||1,Math.min(3,(run.world||1)+1));
-  if(!won)run.lives--;
+  var rec0=curRec(),loss=0;
+  if(!won){run.lives--;loss=1;if(run.lives<=0)loss+=2}
+  var oldLove=rec0?(rec0.love||0):0;if(loss&&rec0)rec0.love=Math.max(-100,oldLove-loss);
   if(!isBoss||won)completeNode(n);else{run.selKey=null;save()}
   var lines=summarize(rw);
   var html='<p><b>You finished '+ord(rank)+' of 6.</b> '+(won?'Top 3!':'Outside the top 3, so you lose a life.')+'</p><ul class="lanes">'+
     res.order.map(function(o,i){return'<li class="'+(o.you?'you':'')+'"><span>'+(i+1)+'. '+o.name+'</span><span></span><span class="rt">'+fmt(o.time)+'s</span></li>'}).join('')+'</ul>';
   if(rw.glory)html+='<p><b>Glory reward!</b> First boss clear.</p>';
+  if(rw.relic){var RR=RELIC_BY[rw.relic];html+='<p><b>1st place relic:</b> '+RR.n+' ('+RR.r+') - '+RR.d+'</p>'}
   html+='<p>'+(lines.length?'Rewards: '+lines.join(', ')+'.':'No rewards.')+'</p>';
   openModal('Race results',html,[{l:'Continue',go:1,fn:function(){
-    save();
+    save();loveLossPopup(rec0,loss,oldLove,function(){
     if(run.lives<=0)openModal('Out of lives','<p>Your run ended. You keep your monsters, DNA, coins, eggs and fruit, but your relics are gone.</p>',[{l:'Start Over',go:1,fn:function(){newWorld(1)}}]);
     else if(isBoss&&won&&(run.world||1)===1)openModal('Noob Island cleared!','<p>You beat the island boss! A portal opens to <b>Planet Namek</b>. You keep your lives and relics. The fruit shop restocks.</p>',[{l:'Go to Namek',go:1,fn:function(){newWorld(2,{lives:run.lives,relics:run.relics})}}]);
     else if(isBoss&&won&&(run.world||1)===2)openModal('Namek cleared!','<p>You beat the Namek boss'+(rw.fruits.length?' and found a Dragon Ball! Feed it to a monster for +5 Run, Climb, Swim and Fly.':'.')+' A rocket is ready to fly to <b>the Moon</b>. You keep your lives and relics.</p>',[{l:'Fly to the Moon',go:1,fn:function(){newWorld(3,{lives:run.lives,relics:run.relics})}}]);
     else if(isBoss&&won)openModal('You beat the game!','<p>You conquered the Moon and finished every world that exists so far. Zones 4 to 6 are coming later. Your monsters, DNA, coins, eggs and fruit are all kept.</p>',[{l:'Start Over',go:1,fn:function(){newWorld(1)}}]);
     else{renderMap();renderPanel()}
+    });
   }}]);
   renderEggs();renderDNA();renderBasket();
+}
+function loveLossPopup(rec,loss,old,next){
+  if(!loss||!rec){next();return}
+  renderPanel();
+  var nw=Math.round(rec.love),why=loss>1?'You lost the whole world: <b>-2 more love</b> on top of the lost race.':'You lost a race: <b>-1 love</b>.';
+  openModal('Love lost',"<p class=\"lovelost\">"+brokenIcon(5)+"</p><p>"+why+"</p><p><b>"+rec.name+"</b> loves you less now: "+Math.round(old)+' \u2192 '+nw+'.'+(nw<=-40?' It is upset with you.':'')+"</p><p>Only lost races and lost worlds lower love. Feed fruit to raise it again.</p>",[{l:'Okay',go:1,fn:next}]);
+  blip(220,.2,'sawtooth');
 }
 function newWorld(w,carry){state.run=genRun(w,carry);save();renderMap();renderPanel();renderBasket();toast(WNAME[w]+' map created. The fruit shop restocked!')}
 function askRestart(){
@@ -2394,7 +2434,7 @@ document.addEventListener('click',function(e){
     if(gone===keep){startSwap(state.monsters[Math.min(k,state.monsters.length-1)])}
     else{state.sel=Math.max(0,state.monsters.indexOf(keep));renderList();renderPanel();save()}
   }
-  else if(t.dataset.stat){var m=curRec();m.stats[t.dataset.stat]+=1;afterStats();renderPanel();save();blip(700,.05,'square')}
+  else if(t.dataset.stat){var m=curRec();m.stats[t.dataset.stat]=Math.min(t.dataset.stat==='stamina'?8:1e9,m.stats[t.dataset.stat]+1);afterStats();renderPanel();save();blip(700,.05,'square')}
   else if(t.dataset.test){
     if(t.dataset.test==='eggs'){['basic','light','dark'].forEach(function(k){state.eggs[k]++})}
     else if(t.dataset.test==='dna'){Object.keys(ANIMALS).forEach(function(k){addMat(k,'light',3)})}
@@ -2446,7 +2486,7 @@ function start(d){
   if(!state.soulSeen&&state.monsters.some(function(m){return soulTotals(m).total>0})){pulseSoul();setTimeout(function(){toast('New: Soul Link! Open it to dress your monster with the Souls it has unlocked.')},1400)}
   requestAnimationFrame(frame);
 }
-window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon};
+window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished};
 if(hot&&hot.ready)hot.ready(function(d){start(d)});else start(null);
 })();
 </script>
