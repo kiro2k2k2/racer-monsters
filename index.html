@@ -1249,6 +1249,15 @@ function openSoul(){
 }
 function closeSoul(){$('soul').hidden=true;$('nav-soul').setAttribute('aria-pressed','false')}
 function pulseSoul(){['nav-soul','open-soul'].forEach(function(i){var e=$(i);if(e&&$('soul').hidden)e.classList.add('pulse')})}
+function fullSet(id){var eq={};SLOTS.forEach(function(sl){if(SOULS[id].parts[sl])eq[sl]=id});return eq}
+function bossCostumes(W){
+  var sh=function(a){return a.slice().sort(function(){return Math.random()-.5})},pick=function(n){return sh(SOUL_ORDER.filter(function(id){return SOULS[id].req.length===n&&id!=='dragon'}))};
+  var one=pick(1),two=pick(2),three=pick(3),L;
+  if(W<=1)L=one.slice(0,4).concat(two.slice(0,1));
+  else if(W===2)L=two.slice(0,4).concat(three.slice(0,1));
+  else L=three.slice(0,4).concat(two.slice(0,1));
+  return sh(L);
+}
 function npcEquip(){
   var eq={},A=SOUL_ORDER[Math.floor(Math.random()*SOUL_ORDER.length)],B=SOUL_ORDER[Math.floor(Math.random()*SOUL_ORDER.length)];
   SLOTS.forEach(function(sl){if(Math.random()<.2)return;var id=Math.random()<.75?A:B;if(SOULS[id].parts[sl])eq[sl]=id});return eq;
@@ -1904,7 +1913,7 @@ function stepDNA(dt){
 
 /* ---------- pixel world map ---------- */
 var LEAN={run:{c:'#ff7a59',g:'R',n:'Run'},climb:{c:'#a8794a',g:'C',n:'Climb'},swim:{c:'#3aa0d8',g:'S',n:'Swim'},fly:{c:'#e7b72e',g:'F',n:'Fly'}};
-var NT={chest:{c:'#b36cf0',g:'?',n:'Treasure chest',d:'Some coins and a small chance of a low-level relic.'},relic:{c:'#2f8f9b',g:'*',n:'Relic event',d:'Choose 1 of 3 relics. Mostly green (common), sometimes blue (rare) and very rarely purple (epic). Relics last this run only.'},rest:{c:'#4aa86a',g:'Z',n:'Resting spot',d:'The last rest before the boss. Regain 1 life, or race a short one-skill mini race for a Heavy DNA.'},boss:{c:'#c93a3a',g:'B',n:'Boss race',d:'A tough race over all 4 terrains against 5 rivals, with a named rival.'}};
+var NT={chest:{c:'#b36cf0',g:'?',n:'Treasure chest',d:'Some coins and a small chance of a low-level relic.'},relic:{c:'#2f8f9b',g:'*',n:'Relic event',d:'Choose 1 of 3 relics. Mostly green (common), sometimes blue (rare) and very rarely purple (epic). Relics last this run only.'},rest:{c:'#4aa86a',g:'Z',n:'Resting spot',d:'The last rest before the boss. Regain 1 life, or race a short one-skill mini race for DNA (1st Heavy, 2nd Medium, 3rd Light).'},boss:{c:'#c93a3a',g:'B',n:'Boss race',d:'A tough race over all 4 terrains against 5 rivals, with a named rival.'}};
 var DIFFS={normal:{n:'Normal',m:1.08,coin:3,bonus:0,egg:0},hard:{n:'Hard',m:1.2,coin:4,bonus:2,egg:.35},vhard:{n:'Very hard',m:1.35,coin:5,bonus:4,egg:.6},extreme:{n:'Extreme',m:1.5,coin:7,bonus:6,egg:1}};
 var ROWS=5,LANES=3,LX=[110,260,410];
 function ny(r){return 790-r*128}
@@ -2086,25 +2095,27 @@ function relicFx(){
   return fx;
 }
 function pickW(w){var tot=0,k;for(k in w)tot+=w[k];var r=Math.random()*tot;for(k in w){r-=w[k];if(r<=0)return k}return k}
+var TIERN2={light:'Light',medium:'Medium',heavy:'Heavy'};
+var TIER_W={1:[92,8,0],2:[80,16,4],3:[35,50,15],4:[20,50,30],5:[10,45,45],6:[5,35,60]};
+function pickTier(W){var w=TIER_W[W]||TIER_W[6],r=Math.random()*(w[0]+w[1]+w[2]);return r<w[0]?'light':r<w[0]+w[1]?'medium':'heavy'}
 function rewardsFor(res){
   var rank=res.rank,node=res.node,isBoss=node.t==='boss',D=DIFFS[res.diff],out={mats:[],coins:0,eggs:[],fruits:[]},W=state.run.world||1;
-  var top3=rank<=3,count=top3?(rank===1?rint(5,7):rank===2?rint(3,4):rint(2,3)):rint(1,2);
-  if(isBoss&&top3)count+=2+D.bonus;
-  var coins=top3?(rank===1?20:rank===2?10:5)*(isBoss?D.coin:1):0;
+  var top3=rank<=3;if(!top3)return out;
+  var count=4-rank;
+  var coins=(rank===1?12:rank===2?10:8)*(isBoss?D.coin:1);
   if(top3&&Math.random()<.35)coins+=rint(3,8);
   var w=isBoss?{run:1,climb:1,swim:1,fly:1}:{run:1,climb:1,swim:1,fly:1};if(!isBoss){nodeLeans(node).forEach(function(x){w[x]=2})}
   for(var i=0;i<count;i++){
-    var t=pickW(w),tier='light';
-    if(top3&&Math.random()<(rank===1?.15:.08))tier='medium';
+    var t=pickW(w),tier=pickTier(W);
     out.mats.push({k:LEAN_DNA[t],tier:tier,n:1});
   }
   out.coins=Math.round(coins*(W===3?2:W===2?1.5:1));
   if(rank<=3&&!res.node.mini&&Math.random()<[0,.3,.2,.1][rank]){var have=state.run.relics||[],rr0=Math.random(),rar=rr0<.7?'green':rr0<.94?'blue':'purple',pl=RELICS.filter(function(x){return x.r===rar&&have.indexOf(x.id)<0});
     if(!pl.length)pl=RELICS.filter(function(x){return have.indexOf(x.id)<0});if(pl.length)out.relic=pickOf(pl).id}
   if(isBoss&&top3){
-    if(rank===1&&(!state.specialGot[W]||Math.random()<.25))out.fruits.push(SPECIAL_W[W]);
+    out.fruits.push(SPECIAL_W[W]);
     if(res.diff==='normal'&&!state.bossFirst[W]){
-      out.eggs.push(Math.random()<.5?'light':'dark');for(var g=0;g<6;g++)out.mats.push({k:LEAN_DNA[pickOf(['run','climb','swim','fly'])],tier:'light',n:1});out.glory=true;
+      out.eggs.push(Math.random()<.5?'light':'dark');out.glory=true;
     }else if(res.diff!=='normal'&&Math.random()<D.egg)out.eggs.push(pickOf(['basic','light','light','dark','dark']));
     out.mats.push({k:'injector',tier:'light',n:1});
   }
@@ -2115,10 +2126,10 @@ function startNode(r,l){
   if(n.t==='race'||n.t==='boss')return startRace(n);
   if(n.t==='rest'){
     var box=document.createElement('div');
-    box.innerHTML='<p>Take a rest, or race a <b>mini race</b> instead. Mini races are half as long and 100% one skill. Finish 1st to win 1 Heavy DNA of that skill. You never lose a life in a mini race, but you do not regain one either.</p><div class="pick"></div>';
+    box.innerHTML='<p>Take a rest, or race a <b>mini race</b> instead. Mini races are half as long and 100% one skill. 1st place wins 1 Heavy DNA of that skill, 2nd a Medium one and 3rd a Light one. Nothing below 3rd. You never lose a life in a mini race, but you do not regain one either.</p><div class="pick"></div>';
     ['run','climb','swim','fly'].forEach(function(st){var b=document.createElement('button');b.type='button';
       b.innerHTML='<span class="chip"></span><span><b></b><br><small></small></span>';b.querySelector('.chip').style.background='#fff7e0';b.querySelector('.chip').innerHTML=dnaIcon(LEAN_DNA[st],3);b.querySelector('.chip').style.cssText='width:auto;height:auto;border:0;flex:none;background:none';
-      b.querySelector('b').textContent='Mini '+LEAN[st].n+' race';b.querySelector('small').textContent='Win: 1 Heavy '+ANIMALS[LEAN_DNA[st]].n+' DNA (+3 '+LEAN[st].n+')';
+      b.querySelector('b').textContent='Mini '+LEAN[st].n+' race';b.querySelector('small').textContent='1st Heavy (+3) · 2nd Medium (+2) · 3rd Light (+1) '+ANIMALS[LEAN_DNA[st]].n+' DNA';
       b.addEventListener('click',function(){closeModal();startRace({t:'race',lean:st,mini:true,r:n.r,l:n.l,rest:n})});box.querySelector('.pick').appendChild(b)});
     openModal('Resting spot',box,[{l:'Not now',fn:null},{l:'Rest (+1 life)',go:1,fn:function(){var gain=run.lives<3;if(gain)run.lives++;completeNode(n);toast(gain?'You rested and regained 1 life.':'You rested. Lives are already full.');renderMap();renderPanel()}}]);return;
   }
@@ -2300,11 +2311,12 @@ function startRace(node){
   var pm=createMonster(rec);pm.root.userData.sc=.85;raceG.add(pm.root);
   var nmax=3+Math.min(7,Math.max(0,st.stamina-1))+fx.nitro;
   R.racers.push({name:rec.name,you:true,mon:pm,x:0,y:0,z:RLANES[0],lane:0,ph:0,sp:0,fin:false,time:0,anim:0,dashUntil:0,dashReady:0,nitro:nmax,nitroMax:nmax,col:'#'+new THREE.Color(0xff7a59).getHexString(),pitch:0});
+  var bossLooks=isBoss?bossCostumes(state.run.world||1):null;
   for(i=0;i<5;i++){
     var f=center+(Math.random()-.5)*.08,base={},sv={};
     ['run','climb','swim','fly'].forEach(function(t){base[t]=speedOf(avg*f*(isBoss?1:nodeLeans(node).indexOf(t)>=0?1.08:.92)*(.9+Math.random()*.2));sv[t]=Math.max(1,Math.round(avg*f*(.8+Math.random()*.4)))});
     sv.stamina=1;
-    var nrec={id:'n'+i,seed:Math.floor(Math.random()*1e9),align:Math.round((Math.random()-.5)*30),stats:sv,dna:{},equip:npcEquip()};
+    var nrec={id:'n'+i,seed:Math.floor(Math.random()*1e9),align:Math.round((Math.random()-.5)*30),stats:sv,dna:{},equip:isBoss?fullSet(bossLooks[i]):npcEquip()};
     var nm=createMonster(nrec);nm.root.userData.sc=.8;raceG.add(nm.root);
     var ns=3+Math.random()*22,nn=2;
     R.racers.push({name:(isBoss&&i===0)?'Rex (rival)':names[i],you:false,mon:nm,x:0,y:0,z:RLANES[i+1],lane:i+1,ph:Math.random()*6,sp:0,fin:false,time:0,anim:Math.random()*6,slowUntil:0,dashUntil:0,dashAt:1e9,nS:ns,nE:ns+nn,base:base,pitch:0,col:'#'+new THREE.Color(NPCCOL[i]).getHexString()});
@@ -2511,8 +2523,8 @@ function summarize(rw){
 }
 function raceFinished(res){
   if(res.node.mini){
-    var mn=res.node,wonM=res.rank===1,dk=LEAN_DNA[mn.lean];if(wonM)addMat(dk,'heavy',1);completeNode(mn.rest);
-    var mh='<p><b>You finished '+ord(res.rank)+' of 6.</b> '+(wonM?'You won! Reward: 1 Heavy '+ANIMALS[dk].n+' DNA.':'No reward this time. The rest spot is used up.')+'</p><ul class="lanes">'+res.order.map(function(o,i){return'<li class="'+(o.you?'you':'')+'"><span>'+(i+1)+'. '+o.name+'</span><span></span><span class="rt">'+fmt(o.time)+'s</span></li>'}).join('')+'</ul>';
+    var mn=res.node,mtier=res.rank===1?'heavy':res.rank===2?'medium':res.rank===3?'light':null,dk=LEAN_DNA[mn.lean],wonM=!!mtier;if(mtier)addMat(dk,mtier,1);completeNode(mn.rest);
+    var mh='<p><b>You finished '+ord(res.rank)+' of 6.</b> '+(wonM?(res.rank===1?'You won!':'Top 3!')+' Reward: 1 '+TIERN2[mtier]+' '+ANIMALS[dk].n+' DNA.':'No reward this time. The rest spot is used up.')+'</p><ul class="lanes">'+res.order.map(function(o,i){return'<li class="'+(o.you?'you':'')+'"><span>'+(i+1)+'. '+o.name+'</span><span></span><span class="rt">'+fmt(o.time)+'s</span></li>'}).join('')+'</ul>';
     openModal('Mini race results',mh,[{l:'Continue',go:1,fn:function(){renderMap();renderPanel()}}]);renderDNA();return;
   }
   var run=state.run,n=res.node,isBoss=n.t==='boss',rank=res.rank,rw=rewardsFor(res),won=rank<=3;
@@ -2640,7 +2652,7 @@ function start(d){
   if(!state.soulSeen&&state.monsters.some(function(m){return soulTotals(m).total>0})){pulseSoul();setTimeout(function(){toast('New: Soul Link! Open it to dress your monster with the Souls it has unlocked.')},1400)}
   requestAnimationFrame(frame);
 }
-window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished};
+window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished,rewardsFor:rewardsFor,bossCostumes:bossCostumes,fullSet:fullSet};
 if(hot&&hot.ready)hot.ready(function(d){start(d)});else start(null);
 })();
 </script>
