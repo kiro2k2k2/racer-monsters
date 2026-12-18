@@ -102,6 +102,25 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
 #topbar .snd{position:static}
 .tpill{display:none;padding:6px 10px;background:var(--ink);color:var(--gold);border:3px solid var(--cream);font-family:var(--font-px);font-size:9px;line-height:1.4}
 #app.racemode #topbar{display:none}
+#soul{position:fixed;z-index:25;left:12px;top:78px;width:360px;max-height:calc(100vh - 96px);overflow:auto;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 12px}
+#soul[hidden]{display:none}
+.shead{display:flex;align-items:center;gap:8px;font-family:var(--font-px);font-size:11px}.shead span{font-family:var(--font-body);font-weight:800;font-size:12px}.shead button{margin-left:auto;font-size:11px;padding:4px 8px}
+.ssum{font-size:12px;font-weight:800;margin:6px 0}
+.sslots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.slotb{border:3px solid var(--ink);background:#fff;padding:5px 6px;text-align:left;font-size:10px;line-height:1.25;min-height:46px;color:var(--ink)}.slotb b{display:block;font-size:11px}.slotb.on{background:var(--gold)}
+.sact{display:flex;gap:6px;margin:8px 0}.sact button{font-size:11px;padding:5px 8px}
+#soul h4{font-family:var(--font-px);font-weight:400;font-size:10px;margin:8px 0 4px}
+#slist{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.sgrp{font-family:var(--font-px);font-size:9px;margin-top:6px;color:#5a6a58}
+.srow{display:grid;grid-template-columns:18px 1fr auto auto;gap:8px;align-items:center;border:3px solid var(--ink);background:#fff;padding:5px 7px;font-size:12px;line-height:1.3}
+.srow.locked{opacity:.6;background:#e6dfcb}.srow.eq{background:#d9f5d0}
+.srow .sw{width:18px;height:18px;border:2px solid var(--ink);display:block}
+.srow small{font-size:10px;color:#5a6a58}.srow button{font-size:11px;padding:4px 7px}.srow .sc{text-align:right}
+.stg{font-style:normal;font-size:9px;font-weight:800;padding:0 4px;border:2px solid var(--ink)}.stg.ul{background:#a6e8a0}.stg.lk{background:#d6ccb2}
+.soulopen{margin:6px 0;font-size:12px;padding:6px 10px}
+.pulse{animation:soulpulse 1.1s ease-in-out infinite}
+@keyframes soulpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,200,61,.9)}50%{box-shadow:0 0 0 8px rgba(255,200,61,0)}}
+@media(max-width:900px){#soul{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-width:3px 0 0;box-shadow:none}.sslots{grid-template-columns:repeat(3,1fr)}}
 .cdh{font-family:var(--font-px);font-weight:400;font-size:11px;margin:14px 0 6px}.cdh small{font-family:var(--font-body);font-size:11px;color:#5a6a58}
 .cdl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cdl li{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.35}.cdl li>i{flex:none;width:22px;height:22px;border:3px solid var(--ink)}.cdl li>i.ic{width:auto;height:auto;border:0}.cdl em{font-style:normal;font-size:11px;color:#5a6a58}
 .snd{position:fixed;top:12px;right:18px;z-index:7;padding:6px 10px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:12px}
@@ -261,6 +280,7 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
       <button id="nav-garden" type="button" aria-pressed="true">Garden</button>
       <button id="nav-map" type="button" aria-pressed="false">World map</button>
       <button id="nav-shop" type="button" aria-pressed="false">Shop</button>
+      <button id="nav-soul" type="button" aria-pressed="false">Soul Link</button>
       <span class="pill" id="coins">0 coins</span>
     </nav>
   <div id="racehud" hidden>
@@ -320,9 +340,11 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <ul id="stats"></ul>
     <p class="note cheat-only">The + buttons are testing cheats. DNA raises these for real.</p>
     <p class="note" id="lovenote"></p>
-    <h3>Animal looks</h3>
+    <h3>Soul Link</h3>
     <ul id="looks"></ul>
-    <p class="note">Every 10 points in a stat grows 1 look part, up to 5 per animal. Two stats that rise together blend into a mixed animal, and a big lead in one stat makes it a pure animal.</p>
+    <p class="note" id="soulsum"></p>
+    <button type="button" id="open-soul" class="soulopen">Open Soul Link</button>
+    <p class="note">Every 10 points in a stat unlocks 1 Soul point (max 5) for each animal that uses that stat. Equip Souls in the Soul Link menu to change your monster's look. Souls are equipment capacity, never spent.</p>
     <h3>Fruit basket</h3>
     <ul id="basket"></ul>
     <p class="note" id="basketnote">Drag a fruit onto your monster to feed it. Fruit raises Love.</p>
@@ -338,6 +360,14 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <p class="note" id="dnanote"></p>
   </aside>
   <div id="topbar"><span class="tpill" id="coins2">0 coins</span><button class="snd" id="snd" type="button">Options</button><button class="snd codexb" id="codexbtn" type="button">Item codex</button></div>
+  <div id="soul" hidden role="dialog" aria-label="Soul Link">
+    <div class="shead"><b>SOUL LINK</b><span id="sname"></span><button type="button" id="soul-close" aria-label="Close">Close</button></div>
+    <p class="ssum" id="ssum"></p>
+    <div class="sslots" id="sslots"></div>
+    <div class="sact"><button type="button" id="soul-auto">Auto-dress</button><button type="button" id="soul-clear">Remove all</button></div>
+    <h4 id="slisth"></h4>
+    <ul id="slist"></ul>
+  </div>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><h2 id="mt"></h2><div id="mb"></div><div class="mact" id="ma"></div></div></div>
   <div id="nothree" hidden><p>The 3D engine could not load. Check your connection and reload the page.</p></div>
@@ -485,7 +515,7 @@ function stepHearts(dt){HEARTS.forEach(function(h){if(h.life<=0)return;h.life-=d
 var STATS=[['run','Run','#ff7a59'],['climb','Climb','#a8794a'],['swim','Swim','#3aa0d8'],['fly','Fly','#e7b72e'],['stamina','Stamina','#2f8f5b']];
 var STATN={run:'Run',climb:'Climb',swim:'Swim',fly:'Fly',stamina:'Stamina'};
 var ANIMALS={
-  cheetah:{n:'Cheetah',s:{run:1}},gorilla:{n:'Gorilla',s:{climb:1}},dolphin:{n:'Dolphin',s:{swim:1}},eagle:{n:'Eagle',s:{fly:1}},
+  cheetah:{n:'Rabbit',s:{run:1}},gorilla:{n:'Gorilla',s:{climb:1}},dolphin:{n:'Dolphin',s:{swim:1}},eagle:{n:'Eagle',s:{fly:1}},
   injector:{n:'Stamina Injector',s:{stamina:1},rare:true}
 };
 var TIERS=['light','medium','heavy'],TIERV={light:1,medium:2,heavy:3},TIERN={light:'L',medium:'M',heavy:'H'};
@@ -571,25 +601,7 @@ function horns(X,k,mat,len){
     var m=X.mk(G.cone4,mat,[.06+.03*k,len*k+.06,.06+.03*k]);m.position.y=len*k*.5;m.rotation.z=-s*.3;h.add(m);
   });
 }
-/* Looks are driven by STATS, not by what was eaten. Every 10 points in a stat = 1 look part (max 5 per animal).
-   Two stats that are both high blend into a mixed animal (min of the two), the excess stays as the pure animal. */
 var SK=['run','climb','swim','fly'];
-var PAIR_ANIMALS={'run,climb':['leopard','goat'],'run,swim':['tiger','otter'],'run,fly':['roadrunner','pegasus'],'climb,swim':['frog','octopus'],'climb,fly':['bat','parrot'],'swim,fly':['duck','flyfish']};
-var ANAMES={cheetah:'Cheetah',gorilla:'Gorilla',dolphin:'Dolphin',eagle:'Eagle',injector:'Injector',leopard:'Leopard',goat:'Mountain goat',tiger:'Tiger',otter:'Otter',roadrunner:'Roadrunner',pegasus:'Pegasus',frog:'Frog',octopus:'Octopus',bat:'Bat',parrot:'Parrot',duck:'Duck',flyfish:'Flying fish'};
-function lookPlan(st,seed){
-  var u={};SK.forEach(function(k){u[k]=Math.floor((st[k]||0)/10+1e-9)});
-  var plan={};
-  for(;;){
-    var best=null;
-    for(var i=0;i<4;i++)for(var j=i+1;j<4;j++){var m=Math.min(u[SK[i]],u[SK[j]]);if(m>0&&(!best||m>best.m))best={i:i,j:j,m:m}}
-    if(!best)break;
-    var a=SK[best.i],b=SK[best.j],opts=PAIR_ANIMALS[a+','+b],an=opts[seed%opts.length];
-    plan[an]=Math.min(5,(plan[an]||0)+best.m);u[a]-=best.m;u[b]-=best.m;
-  }
-  SK.forEach(function(k){if(u[k]>0)plan[LEAN_DNA[k]]=Math.min(5,u[k])});
-  var inj=Math.floor((st.stamina||0)/5);if(inj>0)plan.injector=Math.min(5,inj);
-  return plan;
-}
 function dotsOn(X,parent,onFn,mat,n,sz,ring,sd,uS,vC,vS){
   var r=rng(X.L.seedn+sd);
   for(var i=0;i<n;i++){
@@ -614,127 +626,172 @@ function billOf(X,col,k,w){var bl=X.mk(G.sph,X.fm(col),[w||.27,.07,.1+.08*k]);X.
 function hornPair(X,k,len,mat){horns(X,k,mat,len)}
 function toePads(X,mat,s){pads(X,mat,s)}
 function armMul(X,wx,wz,hm){X.arms.forEach(function(a){a.seg.scale.set(a.bs.x*wx,a.bs.y,a.bs.z*wz);if(hm){a.hand.scale.setScalar(a.bh*hm)}})}
-var PARTS={
-  cheetah:[
-    ['eye stripes',function(X,k){[-1,1].forEach(function(s){X.put(X.fgHead,X.mk(G.sph,X.fm(0x2a1a2e),[.02,.1,.015]),X.onHead(s*X.L.eg*1.02,X.L.ey-.3,.01))})}],
-    ['head spots',function(X,k){headDots(X,X.fm(0x3b2412),5,.05,false,1)}],
-    ['tail',function(X,k){tail(X,[[0,.3,-X.bz*.9],[0,.35,-X.bz-.35*k],[0,.75,-X.bz-.45*k],[0,1.08,-X.bz-.2*k]],.055,X.mats.skin2,X.fm(0x2a1a2e))}],
-    ['body spots',function(X,k){bodyDots(X,X.fm(0x3b2412),8,.055,false,2)}],
-    ['sprinter legs',function(X,k){X.feet.forEach(function(f){f.scale.set(f.userData.bs.x,f.userData.bs.y*1.3,f.userData.bs.z*1.5)});X.fgFoot.forEach(function(g){var p=X.mk(G.sph,X.fm(0x3b2412),[.08,.05,.08]);p.position.set(0,.04,.05);g.add(p)})}]
-  ],
-  gorilla:[
-    ['brow ridge',function(X,k){X.put(X.fgHead,X.mk(G.ico2,X.mats.skin2,[X.a*.58,.07,.12]),X.onHead(0,X.L.ey+.41,0))}],
-    ['strong arms',function(X,k){armMul(X,1.7,1.7,0)}],
-    ['chest plates',function(X,k){[-1,1].forEach(function(s){X.put(X.fgBody,X.mk(G.ico2,X.mats.skin2,[.2,.17,.1]),X.onBody(s*.38,.3,0))})}],
-    ['huge hands',function(X,k){X.arms.forEach(function(a){a.hand.scale.setScalar(a.bh*1.6)})}],
-    ['heavy jaw',function(X,k){X.put(X.fgHead,X.mk(G.ico2,X.mats.skin2,[X.a*.5,.17,.2]),X.onHead(0,X.L.my-.18,.0))}]
-  ],
-  dolphin:[
-    ['blowhole',function(X,k){var bh=X.mk(G.sph,X.fm(0x2a1a2e),[.04,.015,.04]);bh.position.set(0,X.b*.985,.05);X.fgHead.add(bh)}],
-    ['head fin',function(X,k){var fin=X.mk(G.cone4,X.mats.skin2,[.07,.5*k+.08,.38]);fin.position.set(0,X.b*1.0,-X.c*.1);fin.rotation.x=-.35;X.fgHead.add(fin)}],
-    ['flippers',function(X,k){X.arms.forEach(function(a){a.seg.scale.set(a.bs.x*1.9,a.bs.y*1.05,a.bs.z*.45);a.hand.scale.set(a.bh*1.2,a.bh*1.2,a.bh*.4)})}],
-    ['tail flukes',function(X,k){[-1,1].forEach(function(s){var l=X.mk(G.sph,X.mats.skin2,[.32*k,.06,.15]);l.position.set(s*.2*k,.22,-X.bz-.1);l.rotation.set(0,s*.5,s*.25);X.fgBody.add(l)})}],
-    ['snout',function(X,k){X.put(X.fgHead,X.mk(G.ico2,X.mats.skin2,[.3,.14,.3]),X.onHead(0,X.L.my+.12,.05))}]
-  ],
-  eagle:[
-    ['head crest',function(X,k){crest(X,3,[0xfff2d0],k,false)}],
-    ['beak',function(X,k){var bk=X.mk(G.beak,X.fm(0xffc83d),[k+.3,k+.3,k+.3]);X.put(X.fgHead,bk,X.onHead(0,X.L.my+.2,.07))}],
-    ['talons',function(X,k){X.fgFoot.forEach(function(g){for(var j=-1;j<=1;j++){var t=X.mk(G.cone4,X.fm(0xffc83d),[.03,.11,.03]);t.position.set(j*.07,-.02,.27);t.rotation.x=Math.PI/2;g.add(t)}})}],
-    ['tail feathers',function(X,k){longTail(X,[0x8a5a2b,0xfff2d0],3,k)}],
-    ['wings',function(X,k){wingSet(X,k,[0x8a5a2b,0x6b4423,0xfff2d0],{n:6,size:1.25})}]
-  ],
-  injector:[
-    ['belt ring',function(X,k){var r=new THREE.Mesh(new THREE.TorusGeometry(X.bx*1.08,.035,5,22),gmat(X));r.rotation.x=Math.PI/2;r.position.y=.52;X.fgBody.add(r);X.spin.push(r)}],
-    ['chest gem',function(X,k){var c=X.mk(G.sph,gmat(X),[.13,.13,.07],false);c.position.set(0,.52,X.bz*.97);X.fgBody.add(c)}],
-    ['arm bands',function(X,k){X.fgArm.forEach(function(g){var t=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,5,10),gmat(X));t.rotation.x=Math.PI/2;t.position.y=-.1;g.add(t)})}],
-    ['antenna',function(X,k){var st=X.mk(G.cyl,X.fm(0x2a1a2e),[.012,.18,.012]);st.position.set(.3,X.b*.9,0);st.rotation.z=-.3;X.fgHead.add(st);var o=X.mk(G.sph,gmat(X),[.06,.06,.06],false);o.position.set(.35,X.b*.9+.2,0);X.fgHead.add(o)}],
-    ['shoulder lights',function(X,k){[-1,1].forEach(function(s){var o=X.mk(G.sph,gmat(X),[.06,.06,.06],false);o.position.set(s*X.bx*.9,.9,X.bz*.3);X.fgBody.add(o)})}]
-  ],
-  leopard:[
-    ['head rosettes',function(X,k){headDots(X,X.fm(0x4a2b12),4,.055,true,3)}],
-    ['body rosettes',function(X,k){bodyDots(X,X.fm(0x4a2b12),8,.06,true,4)}],
-    ['claws',function(X,k){X.fgArm.forEach(function(g){for(var j=-1;j<=1;j++){var c=X.mk(G.cone4,X.fm(0xffffff),[.025,.1,.025],false);c.position.set(j*.05,-X.L.arm-.15,.06);c.rotation.x=.4;g.add(c)}})}],
-    ['long tail',function(X,k){tail(X,[[0,.3,-X.bz*.9],[0,.3,-X.bz-.4*k],[0,.5,-X.bz-.7*k],[0,.8,-X.bz-.6*k]],.05,X.mats.skin2,X.fm(0x4a2b12))}],
-    ['cheek ruffs',function(X,k){[-1,1].forEach(function(s){X.put(X.fgHead,X.mk(G.ico2,X.fm(0xfffaf0),[.15,.12,.08]),X.onHead(s*.84,-.2,0))})}]
-  ],
-  goat:[
-    ['horns',function(X,k){horns(X,k,X.fm(0xe9e0c8),.3)}],
-    ['beard',function(X,k){var b=X.mk(G.cone4,X.fm(0xe9e0c8),[.07,.26*k,.05]);b.rotation.z=Math.PI;X.put(X.fgHead,b,X.onHead(0,X.L.my-.32,.02))}],
-    ['hooves',function(X,k){hooves(X,X.fm(0x3a2e28))}],
-    ['side ears',function(X,k){[-1,1].forEach(function(s){var e=X.mk(G.ico2,X.mats.acc,[.24,.08,.1]);e.position.set(s*X.a*.9,X.b*.2,-.05);e.rotation.z=s*.2;X.fgHead.add(e)})}],
-    ['tail tuft',function(X,k){var t=X.mk(G.cone4,X.fm(0xe9e0c8),[.1,.22,.1]);t.position.set(0,.4,-X.bz);t.rotation.x=-2;X.fgBody.add(t)}]
-  ],
-  tiger:[
-    ['head stripes',function(X,k){var st=X.fm(0x2a1a2e);for(var i=-1;i<=1;i++)X.put(X.fgHead,X.mk(G.sph,st,[.05,.16,.02]),X.onHead(i*.22,.7,0))}],
-    ['cheek fluff',function(X,k){[-1,1].forEach(function(s){X.put(X.fgHead,X.mk(G.ico2,X.fm(0xfffaf0),[.16,.12,.08]),X.onHead(s*.84,-.22,0))})}],
-    ['body stripes',function(X,k){var st=X.fm(0x2a1a2e);for(var row=0;row<4;row++)[-1,1].forEach(function(s){var m=X.mk(G.sph,st,[.2,.035,.02]);X.put(X.fgBody,m,X.onBody(s*.8,-.55+row*.42,0));m.rotateZ(.25*s)})}],
-    ['striped tail',function(X,k){tail(X,[[0,.3,-X.bz*.9],[0,.35,-X.bz-.35*k],[0,.7,-X.bz-.5*k],[0,1.0,-X.bz-.25*k]],.06,X.mats.skin2,X.fm(0x2a1a2e))}],
-    ['fangs',function(X,k){[-1,1].forEach(function(s){var f=X.mk(G.tooth,X.fm(0xffffff),[1.2,1.2,1.2],false);f.rotation.z=Math.PI;X.put(X.fgHead,f,X.onHead(s*X.L.mw*.9,X.L.my-.03,.02))})}]
-  ],
-  otter:[
-    ['whiskers',function(X,k){var w=X.fm(0x2a1a2e);[-1,1].forEach(function(s){for(var i=0;i<3;i++){var m=new THREE.Mesh(G.cyl,w);m.scale.set(.006,.22,.006);m.rotation.z=Math.PI/2+s*(i-1)*.28;var h=new THREE.Group();h.add(m);m.position.x=s*.1;X.put(X.fgHead,h,X.onHead(s*.28,X.L.my+.17,.03))}})}],
-    ['webbed hands',function(X,k){X.fgArm.forEach(function(g){var d=X.mk(G.sph,X.mats.skin2,[.2,.04,.17]);d.position.set(0,-X.L.arm-.05,.02);g.add(d)})}],
-    ['flat tail',function(X,k){var t=X.mk(G.ico2,X.mats.skin2,[.14,.1,.45*k]);t.position.set(0,.3,-X.bz-.3*k);t.rotation.x=.3;X.fgBody.add(t)}],
-    ['muzzle pad',function(X,k){X.put(X.fgHead,X.mk(G.ico2,X.mats.belly,[.26,.14,.1]),X.onHead(0,X.L.my+.15,.0))}],
-    ['webbed feet',function(X,k){X.fgFoot.forEach(function(g){var d=X.mk(G.sph,X.mats.skin2,[.26,.035,.3]);d.position.set(0,-.09,.08);g.add(d)})}]
-  ],
-  roadrunner:[
-    ['head crest',function(X,k){crest(X,4,[0x4a3524,0x7a5a3a],k,false)}],
-    ['long legs',function(X,k){X.fgFoot.forEach(function(g){var l=X.mk(G.cyl,X.fm(0xf0b020),[.04,.24,.04]);l.position.set(0,.16,-.12);g.add(l)})}],
-    ['long tail',function(X,k){longTail(X,[0x4a3524,0x7a5a3a],3,k*1.2)}],
-    ['beak',function(X,k){var bk=X.mk(G.beak,X.fm(0xffa31a),[k,k,k]);X.put(X.fgHead,bk,X.onHead(0,X.L.my+.2,.07))}],
-    ['wing stubs',function(X,k){wingSet(X,k,[0x4a3524,0x7a5a3a],{n:3,size:.7})}]
-  ],
-  pegasus:[
-    ['mane',function(X,k){for(var i=0;i<5;i++){var m=X.mk(G.feather,X.mats.acc,[.05,.22*k,.03]);m.position.set(0,X.b*(.85-i*.12),-X.c*(.35+i*.14));m.rotation.x=-1.1-i*.1;X.fgHead.add(m)}}],
-    ['hooves',function(X,k){hooves(X,X.fm(0xf1e6d8))}],
-    ['tail',function(X,k){longTail(X,[0xffffff,0xe6f0ff],3,k)}],
-    ['forelock',function(X,k){var f=X.mk(G.feather,X.mats.acc,[.07,.28,.03]);f.position.set(0,X.b*.8,X.c*.3);f.rotation.x=.5;X.fgHead.add(f)}],
-    ['wings',function(X,k){wingSet(X,k,[0xffffff,0xe6f0ff],{n:5,size:1})}]
-  ],
-  frog:[
-    ['bulging eyes',function(X,k){[-1,1].forEach(function(s){X.put(X.fgHead,X.mk(G.sph,X.mats.skin,[.2,.15,.2]),X.onHead(s*X.L.eg,X.L.ey+.24,-.12))})}],
-    ['wide mouth',function(X,k){X.flags.mouthMul=1.5}],
-    ['sticky toes',function(X,k){pads(X,X.fm(0x9be07a),.1)}],
-    ['back spots',function(X,k){bodyDots(X,X.fm(0x2f8f5b),8,.06,false,5)}],
-    ['throat sac',function(X,k){X.put(X.fgBody,X.mk(G.ico2,X.mats.belly,[.3,.2,.14]),X.onBody(0,.8,.0))}]
-  ],
-  octopus:[
-    ['head suckers',function(X,k){headDots(X,X.mats.acc,5,.05,false,7)}],
-    ['2 tentacles',function(X,k){tentacle(X,0,k);tentacle(X,1,k)}],
-    ['4 tentacles',function(X,k){tentacle(X,2,k);tentacle(X,3,k)}],
-    ['body suckers',function(X,k){bodyDots(X,X.mats.acc,7,.05,false,8)}],
-    ['6 tentacles',function(X,k){tentacle(X,4,k);tentacle(X,5,k)}]
-  ],
-  bat:[
-    ['big ears',function(X,k){[-1,1].forEach(function(s){var e=X.mk(G.cone4,X.mats.acc,[.2,.55*k+.1,.1]);X.put(X.fgHead,e,X.onHead(s*.55,.78,0));e.rotateZ(-s*.3)})}],
-    ['fangs',function(X,k){[-1,1].forEach(function(s){var f=X.mk(G.tooth,X.fm(0xffffff),[1.2,1.2,1.2],false);f.rotation.z=Math.PI;X.put(X.fgHead,f,X.onHead(s*X.L.mw*.9,X.L.my-.03,.02))})}],
-    ['nose leaf',function(X,k){var n=X.mk(G.cone3,X.fm(0x4a2f66),[1.8,1.8,1.8],false);X.put(X.fgHead,n,X.onHead(0,X.L.my+.22,.02))}],
-    ['claw feet',function(X,k){X.fgFoot.forEach(function(g){for(var j=-1;j<=1;j++){var t=X.mk(G.cone4,X.fm(0x2a1a2e),[.03,.1,.03]);t.position.set(j*.07,-.02,.27);t.rotation.x=Math.PI/2;g.add(t)}})}],
-    ['bat wings',function(X,k){[-1,1].forEach(function(s){var g=new THREE.Group();g.position.set(s*X.bx*.8,.8,-X.bz*.1);g.rotation.y=s*.25;g.userData.s=s;var m=new THREE.Mesh(G.batWing,std(0x4a2f66,{side:THREE.DoubleSide}));X.extra.push(m.material);m.scale.set(s*1.5*k,1.5*k,1);g.add(m);X.fgBody.add(g);X.wings.push(g)})}]
-  ],
-  parrot:[
-    ['hooked beak',function(X,k){var bk=X.mk(G.beak,X.fm(0xff8a1f),[k+.2,k+.2,k+.2]);X.put(X.fgHead,bk,X.onHead(0,X.L.my+.2,.07));var hk=X.mk(G.tooth,X.fm(0xff8a1f),[1.4,1.4,1.4],false);hk.rotation.x=Math.PI;hk.position.set(0,-.06,.13);bk.add(hk)}],
-    ['head crest',function(X,k){crest(X,3,[0xe84545,0xffd24a],k,true)}],
-    ['eye patches',function(X,k){[-1,1].forEach(function(s){X.put(X.fgHead,X.mk(G.sph,X.fm(0xffffff),[.2,.2,.03],false),X.onHead(s*X.L.eg,X.L.ey,-.01))})}],
-    ['tail feathers',function(X,k){longTail(X,[0xe84545,0x3a8de0,0xffd24a],3,k*1.2)}],
-    ['wings',function(X,k){wingSet(X,k,[0xe84545,0x3a8de0,0xffd24a],{n:3,size:.9})}]
-  ],
-  duck:[
-    ['bill',function(X,k){billOf(X,0xffa31a,k,.27)}],
-    ['webbed feet',function(X,k){X.fgFoot.forEach(function(g){var d=X.mk(G.sph,X.fm(0xffa31a),[.28,.035,.34]);d.position.set(0,-.09,.08);g.add(d)})}],
-    ['tail tuft',function(X,k){var t=X.mk(G.feather,X.fm(0xf2f2f2),[.12,.3*k,.03]);t.position.set(0,.45,-X.bz);t.rotation.x=-1.9;X.fgBody.add(t)}],
-    ['neck ring',function(X,k){var r=X.mk(new THREE.TorusGeometry(X.bx*.8,.05,5,16),X.fm(0xffffff));r.rotation.x=Math.PI/2;r.position.y=.98;X.fgBody.add(r)}],
-    ['wings',function(X,k){wingSet(X,k,[0xffffff,0xe6e6e6],{n:4,size:.85})}]
-  ],
-  flyfish:[
-    ['head fin',function(X,k){var df=X.mk(G.cone4,X.fm(0x5ab8f5),[.05,.42*k+.06,.3]);df.position.set(0,X.b*.9,-X.c*.1);df.rotation.x=-.4;X.fgHead.add(df)}],
-    ['tail fins',function(X,k){[-1,1].forEach(function(s){var t=X.mk(G.sph,X.fm(0x5ab8f5),[.22*k,.03,.14]);t.position.set(s*.1,.3,-X.bz-.15);t.rotation.set(0,s*.5,s*.4);X.fgBody.add(t)})}],
-    ['cheek fins',function(X,k){[-1,1].forEach(function(s){var f=X.mk(G.cone4,X.fm(0x9fe0ff),[.12,.3*k,.06]);f.position.set(s*X.a*.9,-.1,0);f.rotation.z=-s*1.3;X.fgHead.add(f)})}],
-    ['scales',function(X,k){bodyDots(X,X.fm(0x9fe0ff),9,.05,true,9)}],
-    ['wing fins',function(X,k){wingSet(X,k,[0x5ab8f5,0x9fe0ff,0x5ab8f5],{n:4,size:1.05})}]
-  ]
+/* =====================  SOUL LINK  =====================
+   Every animal has Soul parts for Ears, Face, Arms, Chest and Feet (+ Wings for winged animals).
+   Looks come ONLY from what the monster has equipped (rec.equip). Unlocked Soul counts live in rec.souls. */
+var SLOTS=['ears','face','arms','chest','feet','wings'];
+var SLOTN={ears:'Ears',face:'Face',arms:'Arms',chest:'Chest',feet:'Feet',wings:'Wings'};
+var CAPG={};
+function capGeo(th){var k=th.toFixed(2);if(!CAPG[k]){CAPG[k]=new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,th).rotateX(Math.PI/2);SHARED.add(CAPG[k])}return CAPG[k]}
+function chestCap(X,col,th,tilt,s,sx){var m=X.mk(capGeo(th),X.fm(col),[X.bx*(s||1.035)*(sx||1),X.by*(s||1.035),X.bz*(s||1.035)],false);m.position.set(0,.52,0);m.rotation.x=tilt||0;X.fgBody.add(m);return m}
+function earsOf(X,o){
+  var mat=X.fm(o.col),inm=o.inner==null?null:X.fm(o.inner),geo=o.geo||G.cone4,flat=(geo===G.ico2||geo===G.sph),d=o.d||o.w*.55;
+  [-1,1].forEach(function(s){
+    var h=new THREE.Group();h.position.set(s*(X.a*(o.x==null?.6:o.x)+(o.px||0)),X.b*(o.y==null?.8:o.y),(o.z||0)-X.c*.05);
+    h.rotation.z=-s*(o.out==null?.3:o.out);h.rotation.x=o.lean||0;
+    var m=X.mk(geo,mat,[o.w,o.h,d]);m.position.y=o.h*(flat?.62:.5);h.add(m);
+    if(inm){var q=X.mk(geo,inm,[o.w*.55,o.h*.68,d*.5],false);q.position.set(0,o.h*(flat?.62:.5)-o.h*.03,d*.62);h.add(q)}
+    X.fgHead.add(h);
+  });
+}
+function tufts(X,cols,n,len,o){
+  o=o||{};
+  [-1,1].forEach(function(s){for(var i=0;i<n;i++){var f=X.mk(G.feather,X.fm(cols[i%cols.length]),[.06,len*(1-i*.13),.022]);
+    f.position.set(s*X.a*(.5+i*.09),X.b*(.84-i*.06),-X.c*.05);f.rotation.z=-s*((o.out||.2)+i*.3);f.rotation.x=o.lean||-.12;X.fgHead.add(f)}});
+}
+function muzzle(X,col,sx,sy,sz,v,lift){var m=X.mk(G.ico2,X.fm(col),[sx,sy,sz]);X.put(X.fgHead,m,X.onHead(0,X.L.my+(v==null?.2:v),lift==null?.04:lift));return m}
+function nose(X,col,s,v,lift){var m=X.mk(G.ico2,X.fm(col),[s,s*.75,s*.7],false);X.put(X.fgHead,m,X.onHead(0,X.L.my+(v==null?.3:v),lift==null?.13:lift));return m}
+function dotsHead(X,col,u,v,sz,lift){[-1,1].forEach(function(s){var m=X.mk(G.sph,X.fm(col),[sz,sz,sz*.6],false);X.put(X.fgHead,m,X.onHead(s*u,v,lift||.05))})}
+function fangs(X,col,sc,u){[-1,1].forEach(function(s){var f=X.mk(G.tooth,X.fm(col||0xffffff),[sc,sc,sc],false);f.rotation.z=Math.PI;X.put(X.fgHead,f,X.onHead(s*(u||X.L.mw*.9),X.L.my-.03,.03))})}
+function whisk(X,col,n,len,v,xo){var w=X.fm(col);[-1,1].forEach(function(s){for(var i=0;i<n;i++){var m=new THREE.Mesh(G.cyl,w);m.scale.set(.007,len,.007);m.rotation.z=Math.PI/2+s*(i-(n-1)/2)*.3;var h=new THREE.Group();h.add(m);m.position.x=s*len*.5;X.put(X.fgHead,h,X.onHead(s*(xo||.3),v,.04))}})}
+function eyeRings(X,col,sc){[-1,1].forEach(function(s){var m=X.mk(G.sph,X.fm(col),[X.L.es*sc,X.L.es*sc*1.15,.02],false);X.put(X.fgHead,m,X.onHead(s*X.L.eg,X.L.ey,.012))})}
+function sleeves(X,col,wm,lm,flat){X.fgArm.forEach(function(g,i){var s=i?1:-1;var m=X.mk(G.ico2,X.fm(col),[.12*wm*(flat?1.75:1),X.L.arm*.55*(lm||1),.12*wm*(flat?.38:1)],false);m.position.set(flat?s*.04:0,-X.L.arm*.5,0);g.add(m)})}
+function mitts(X,col,sx,sy,sz,dy,dz){X.fgArm.forEach(function(g){var m=X.mk(G.ico2,X.fm(col),[sx,sy,sz],false);m.position.set(0,-X.L.arm-(dy||0),dz||.01);g.add(m)})}
+function armClaws(X,col,n,len,w){X.fgArm.forEach(function(g){for(var j=0;j<n;j++){var c=X.mk(G.cone4,X.fm(col),[w||.03,len,w||.03],false);c.position.set((j-(n-1)/2)*.065,-X.L.arm-.15,.075);c.rotation.x=Math.PI-.55;g.add(c)}})}
+function armBands(X,col,ys,wm){X.fgArm.forEach(function(g){ys.forEach(function(y){var m=X.mk(G.ico2,X.fm(col),[.128*wm,.022,.128*wm],false);m.position.set(0,-X.L.arm*y,0);g.add(m)})})}
+function armFeathers(X,cols,n,len){X.fgArm.forEach(function(g,i){var s=i?1:-1;for(var j=0;j<n;j++){var f=X.mk(G.feather,X.fm(cols[j%cols.length]),[.05,len,.02],false);f.position.set(s*.1,-X.L.arm*.15-j*.09,-.03);f.rotation.z=s*(-2.5+j*.12);f.rotation.x=-.2;g.add(f)}})}
+function shoe(X,col,sx,sy,sz,dz,dy){X.fgFoot.forEach(function(g){var m=X.mk(G.ico2,X.fm(col),[.21*sx,.125*sy,.29*sz],false);m.position.set(0,dy||0,dz||0);g.add(m)})}
+function footCones(X,col,n,len,w,dz,dy,pitch){X.fgFoot.forEach(function(g){for(var j=0;j<n;j++){var t=X.mk(G.cone4,X.fm(col),[w||.03,len,w||.03],false);t.position.set((j-(n-1)/2)*.075,dy==null?-.02:dy,.27+(dz||0));t.rotation.x=pitch==null?Math.PI/2:pitch;g.add(t)}})}
+function footBumps(X,col,n,r,dz,dy){X.fgFoot.forEach(function(g){for(var j=0;j<n;j++){var t=X.mk(G.ico2,X.fm(col),[r,r*.8,r],false);t.position.set((j-(n-1)/2)*r*2.1,dy==null?-.02:dy,.26+(dz||0));g.add(t)}})}
+function webFoot(X,col,w,l){X.fgFoot.forEach(function(g){var d=X.mk(G.sph,X.fm(col),[w,.035,l],false);d.position.set(0,-.09,.1);g.add(d)})}
+function puffsOnBody(X,col,pts,r){pts.forEach(function(p){var m=X.mk(G.ico2,X.fm(col),[r,r,r],false);X.put(X.fgBody,m,X.onBody(p[0],p[1],.02))})}
+function tailBall(X,col,r,y){var m=X.mk(G.ico2,X.fm(col),[r,r,r]);m.position.set(0,y||.36,-X.bz-r*.45);X.fgBody.add(m)}
+function backSpikes(X,col,n,len,y0,y1){for(var i=0;i<n;i++){var m=X.mk(G.cone4,X.fm(col),[.07,len*(1-i*.08),.07]);var t=n>1?i/(n-1):0;m.position.set(0,y0+(y1-y0)*t,-X.bz*(.95-.1*t));m.rotation.x=-.9;X.fgBody.add(m)}}
+function stripeBody(X,col,rows,wid){var st=X.fm(col);for(var row=0;row<rows;row++)[-1,1].forEach(function(s){var m=X.mk(G.sph,st,[wid||.18,.032,.02],false);X.put(X.fgBody,m,X.onBody(s*.78,-.5+row*(1/(rows-1||1))*1.0,.015));m.rotateZ(.25*s)})}
+function batWingMesh(X,col,s,sc){var m=new THREE.Mesh(G.batWing,std(col,{side:THREE.DoubleSide,flatShading:true}));X.extra.push(m.material);m.scale.set(s*sc,sc,1);return m}
+function wingMount(X,s,fn){var g=new THREE.Group();g.position.set(s*X.bx*.82,.8,-X.bz*.1);g.rotation.y=s*.25;g.userData.s=s;fn(g,s);X.fgBody.add(g);X.wings.push(g);return g}
+G.glide=(function(){var pts=[[0,.32],[.5,.6],[.98,.34],[1.04,-.18],[.7,-.52],[.28,-.34],[0,-.28]].map(function(p){return new THREE.Vector2(p[0],p[1])});var g=new THREE.ShapeGeometry(new THREE.Shape(pts));SHARED.add(g);return g})();
+G.glideS=(function(){var pts=[[0,0],[.42,-.04],[.55,-.3],[.46,-.58],[.14,-.5],[0,-.3]].map(function(p){return new THREE.Vector2(p[0],p[1])});var g=new THREE.ShapeGeometry(new THREE.Shape(pts));SHARED.add(g);return g})();
+function glideMesh(X,geo,col,s,sc){var m=new THREE.Mesh(geo,std(col,{side:THREE.DoubleSide,flatShading:true}));X.extra.push(m.material);m.scale.set(s*sc,sc,1);return m}
+var SOULS={
+ rabbit:{n:'Rabbit',req:['run'],tier:'Single DNA',col:'#f4efe6',parts:{
+  ears:['Long Rabbit Ears',function(X){earsOf(X,{geo:G.ico2,col:0xf4efe6,inner:0xffb3c1,w:.13,h:.54,d:.07,x:.42,y:.85,out:.13,lean:-.08})}],
+  face:['Rabbit Muzzle',function(X){muzzle(X,0xf4efe6,.27,.17,.16,.2,.05);nose(X,0xff8fa3,.055,.3,.15);
+    [-1,1].forEach(function(s){var t=X.mk(G.sph,X.fm(0xffffff),[.04,.065,.022],false);X.put(X.fgHead,t,X.onHead(s*.06,X.L.my+.015,.1))});whisk(X,0x7a6a78,2,.22,X.L.my+.22,.3)}],
+  arms:['Rabbit Paws',function(X){sleeves(X,0xf4efe6,1.1,1);mitts(X,0xf4efe6,.18,.17,.17,.0,.01);X.fgArm.forEach(function(g){var p=X.mk(G.ico2,X.fm(0xffb3c1),[.06,.045,.03],false);p.position.set(0,-X.L.arm-.01,.15);g.add(p)})}],
+  chest:['Fluffy Rabbit Chest',function(X){chestCap(X,0xf4efe6,1.05,.1);puffsOnBody(X,0xf4efe6,[[-.55,.75],[-.2,.88],[.2,.88],[.55,.75],[-.7,.45],[.7,.45]],.1);tailBall(X,0xffffff,.19,.38)}],
+  feet:['Rabbit Feet',function(X){shoe(X,0xf4efe6,1.05,.95,1.5,.1);footBumps(X,0xf4efe6,3,.055,.1);X.fgFoot.forEach(function(g){var p=X.mk(G.ico2,X.fm(0xffb3c1),[.07,.02,.09],false);p.position.set(0,-.115,.1);g.add(p)})}]
+ }},
+ gorilla:{n:'Gorilla',req:['climb'],tier:'Single DNA',col:'#4a4a56',parts:{
+  ears:['Round Gorilla Ears',function(X){earsOf(X,{geo:G.ico2,col:0x3f3f4a,inner:0x8a7a70,w:.15,h:.15,d:.07,x:.97,y:.1,out:1.45,px:.08})}],
+  face:['Heavy Gorilla Jaw',function(X){X.put(X.fgHead,X.mk(G.ico2,X.fm(0x3f3f4a),[X.a*.62,.075,.13]),X.onHead(0,X.L.ey+.42,.0));muzzle(X,0x6a6a76,.3,.19,.14,.18,.04);dotsHead(X,0x2a1a2e,.07,X.L.my+.22,.032,.14);X.put(X.fgHead,X.mk(G.ico2,X.fm(0x3f3f4a),[X.a*.5,.17,.2]),X.onHead(0,X.L.my-.18,.0))}],
+  arms:['Muscular Gorilla Arms',function(X){armMul(X,1.7,1.7,0);sleeves(X,0x3f3f4a,1.75,1.05);mitts(X,0x3f3f4a,.23,.21,.21,.0,.0);X.fgArm.forEach(function(g){for(var j=-1;j<=1;j++){var k=X.mk(G.ico2,X.fm(0x6a6a76),[.05,.04,.04],false);k.position.set(j*.09,-X.L.arm-.14,.12);g.add(k)}})}],
+  chest:['Gorilla Chest',function(X){chestCap(X,0x3f3f4a,1.12,.1);[-1,1].forEach(function(s){X.put(X.fgBody,X.mk(G.ico2,X.fm(0x6a6a76),[.2,.17,.1],false),X.onBody(s*.36,.3,.03))});puffsOnBody(X,0x4a4a56,[[-.7,.7],[0,.8],[.7,.7],[-.5,-.4],[.5,-.4]],.07)}],
+  feet:['Gorilla Feet',function(X){shoe(X,0x3f3f4a,1.2,1.05,1.05,.0);footBumps(X,0x6a6a76,3,.06,.02)}]
+ }},
+ dolphin:{n:'Dolphin',req:['swim'],tier:'Single DNA',col:'#6fa8cf',parts:{
+  ears:['Dolphin Side Fins',function(X){earsOf(X,{geo:G.cone4,col:0x6fa8cf,inner:0x9cc4d8,w:.11,h:.38,d:.04,x:.96,y:.12,out:1.95,lean:-.25,px:.02})}],
+  face:['Dolphin Snout',function(X){muzzle(X,0x9cc4d8,.23,.14,.3,.14,.05);X.put(X.fgHead,X.mk(G.ico2,X.fm(0xe8f4fa),[.2,.05,.24]),X.onHead(0,X.L.my+.0,.04));var bh=X.mk(G.sph,X.fm(0x2a1a2e),[.045,.016,.045]);bh.position.set(0,X.b*.985,.05);X.fgHead.add(bh)}],
+  arms:['Dolphin Flippers',function(X){sleeves(X,0x6fa8cf,1.0,1.1,true);mitts(X,0x3f6f96,.13,.16,.035,.02,.0)}],
+  chest:['Smooth Dolphin Belly',function(X){chestCap(X,0x6fa8cf,1.2,.1);chestCap(X,0xe8f4fa,.85,.14,1.05);var f=X.mk(G.cone4,X.fm(0x3f6f96),[.05,.42,.3]);f.position.set(0,.95,-X.bz*.6);f.rotation.x=-.5;X.fgBody.add(f)}],
+  feet:['Dolphin Tail Flukes',function(X){shoe(X,0x6fa8cf,1,.85,1,.0);X.fgFoot.forEach(function(g,i){var s=i?1:-1;[-1,1].forEach(function(q){var l=X.mk(G.ico2,X.fm(0x3f6f96),[.17,.03,.1],false);l.position.set(s*.02+q*.12,-.02,-.3);l.rotation.y=q*.55;g.add(l)})})}]
+ }},
+ eagle:{n:'Eagle',req:['fly'],tier:'Single DNA',wings:true,col:'#8a5a2b',parts:{
+  ears:['Eagle Feather Tufts',function(X){tufts(X,[0x8a5a2b,0xfff2d0],3,.34)}],
+  face:['Eagle Beak',function(X){var b=X.mk(G.beak,X.fm(0xffc83d),[1.5,1.35,1.7]);X.put(X.fgHead,b,X.onHead(0,X.L.my+.2,.07));var h=X.mk(G.tooth,X.fm(0xffc83d),[1.6,1.6,1.6],false);h.rotation.x=Math.PI;h.position.set(0,-.07,.2);b.add(h);[-1,1].forEach(function(s){var br=X.mk(G.ico2,X.fm(0x8a5a2b),[.2,.045,.1],false);X.put(X.fgHead,br,X.onHead(s*X.L.eg,X.L.ey+.3,.03));br.rotateZ(-s*.35)})}],
+  arms:['Feathered Eagle Arms',function(X){sleeves(X,0x8a5a2b,1.15,1);mitts(X,0x8a5a2b,.15,.14,.15,.0,.0);armFeathers(X,[0xfff2d0,0x8a5a2b],3,.26);X.fgArm.forEach(function(g){var c=X.mk(G.ico2,X.fm(0xfff2d0),[.16,.07,.16],false);c.position.set(0,-X.L.arm+.05,0);g.add(c)})}],
+  chest:['Eagle Feather Chest',function(X){chestCap(X,0xfff2d0,1.05,.1);[[.55,-.6],[.5,-.2],[.45,.2]].forEach(function(r,ri){var n=ri+3;for(var j=0;j<n;j++){var u=(j/(n-1)-.5)*2*(r[0]+.1);var f=X.mk(G.feather,X.fm(ri%2?0x8a5a2b:0xfff2d0),[.07,.17,.022],false);var h=X.onBody(u,r[1]*-1.0+.1,.03);f.position.copy(h.p);f.rotation.x=Math.PI-.5;X.fgBody.add(f)}});longTail(X,[0x8a5a2b,0xfff2d0],3,1)}],
+  feet:['Eagle Talons',function(X){shoe(X,0xffc83d,1.0,.9,1.05,.02);footCones(X,0x2a1a2e,3,.12,.032);}],
+  wings:['Eagle Wings',function(X){wingSet(X,1,[0x8a5a2b,0x6b4423,0xfff2d0],{n:6,size:1.25})}]
+ }},
+ goat:{n:'Mountain Goat',req:['run','climb'],tier:'Two-stat mix',col:'#eee6d2',parts:{
+  ears:['Goat Ears',function(X){earsOf(X,{geo:G.ico2,col:0xeee6d2,inner:0xf0b8b8,w:.27,h:.09,d:.1,x:.96,y:.16,out:-.15,px:.16})}],
+  face:['Goat Horns and Beard',function(X){horns(X,1,X.fm(0xd9cfae),.32);var b=X.mk(G.cone4,X.fm(0xeee6d2),[.075,.27,.055]);b.rotation.z=Math.PI;X.put(X.fgHead,b,X.onHead(0,X.L.my-.32,.02))}],
+  arms:['Furry Goat Arms',function(X){sleeves(X,0xeee6d2,1.3,1.05);mitts(X,0x3a2e28,.14,.12,.14,.0,.0);X.fgArm.forEach(function(g,i){var s=i?1:-1;for(var j=0;j<4;j++){var t=X.mk(G.cone4,X.fm(0xeee6d2),[.05,.13,.05],false);t.position.set(s*.11,-X.L.arm*.2-j*.08,.0);t.rotation.z=s*2.6;g.add(t)}})}],
+  chest:['Woolly Goat Chest',function(X){chestCap(X,0xeee6d2,1.15,.1);puffsOnBody(X,0xffffff,[[-.5,.6],[0,.7],[.5,.6],[-.65,.15],[-.2,.3],[.25,.25],[.68,.12],[-.4,-.3],[.1,-.35],[.55,-.4]],.15);var t=X.mk(G.cone4,X.fm(0xeee6d2),[.1,.22,.1]);t.position.set(0,.4,-X.bz);t.rotation.x=-2;X.fgBody.add(t)}],
+  feet:['Goat Hooves',function(X){shoe(X,0xeee6d2,1.0,.55,.95,.0,.05);hooves(X,X.fm(0x3a2e28))}]
+ }},
+ tiger:{n:'Tiger',req:['run','swim'],tier:'Two-stat mix',col:'#f2923a',parts:{
+  ears:['Tiger Ears',function(X){earsOf(X,{geo:G.ico2,col:0xf2923a,inner:0xfffaf0,w:.17,h:.17,d:.08,x:.62,y:.78,out:.4})}],
+  face:['Tiger Muzzle and Fangs',function(X){muzzle(X,0xfffaf0,.27,.16,.15,.2,.045);nose(X,0xff8fa3,.05,.29,.14);fangs(X,0xffffff,1.3);var st=X.fm(0x2a1a2e);for(var i=-1;i<=1;i++)X.put(X.fgHead,X.mk(G.sph,st,[.045,.16,.02],false),X.onHead(i*.22,.72,.012));[-1,1].forEach(function(s){[-.05,-.22].forEach(function(v,q){var m=X.mk(G.sph,st,[.13,.03,.02],false);X.put(X.fgHead,m,X.onHead(s*.82,v,.012));m.rotateZ(s*(.2+q*.25))})})}],
+  arms:['Tiger Paws',function(X){sleeves(X,0xf2923a,1.12,1);armBands(X,0x2a1a2e,[.3,.55],1.02);mitts(X,0xf2923a,.17,.16,.17,.0,.01);X.fgArm.forEach(function(g){for(var j=-1;j<=1;j++){var t=X.mk(G.ico2,X.fm(0xfffaf0),[.04,.035,.04],false);t.position.set(j*.07,-X.L.arm-.1,.12);g.add(t)}})}],
+  chest:['Tiger Stripes',function(X){chestCap(X,0xf2923a,1.2,.1);chestCap(X,0xfffaf0,.7,.15,1.045);stripeBody(X,0x2a1a2e,4,.2);tail(X,[[0,.3,-X.bz*.9],[0,.35,-X.bz-.35],[0,.7,-X.bz-.5],[0,1.0,-X.bz-.25]],.06,X.fm(0xf2923a),X.fm(0x2a1a2e))}],
+  feet:['Tiger Claws',function(X){shoe(X,0xf2923a,1.05,1,1.1,.0);footBumps(X,0xfffaf0,3,.05,.02);footCones(X,0xffffff,3,.08,.022,.02,-.03,Math.PI/2+.4)}]
+ }},
+ pegasus:{n:'Pegasus',req:['run','fly'],tier:'Two-stat mix',wings:true,col:'#ffffff',parts:{
+  ears:['Pegasus Ears',function(X){earsOf(X,{geo:G.cone4,col:0xffffff,inner:0xc9e6ff,w:.12,h:.36,d:.08,x:.5,y:.82,out:.14,lean:-.1})}],
+  face:['Pegasus Forelock',function(X){for(var i=-1;i<=1;i++){var f=X.mk(G.feather,X.fm(i?0xffffff:0x9fd0ff),[.07,.3-Math.abs(i)*.05,.03]);f.position.set(i*.08,X.b*.8,X.c*.42);f.rotation.x=.95;f.rotation.z=-i*.35;X.fgHead.add(f)}var st=X.mk(G.tetra,X.fm(0xffd24a),[1.4,1.4,1.4],false);X.put(X.fgHead,st,X.onHead(0,.5,.05))}],
+  arms:['Feathered Pegasus Forelegs',function(X){sleeves(X,0xffffff,1.05,1);mitts(X,0xf1e6d8,.15,.11,.15,.0,.0);X.fgArm.forEach(function(g,i){for(var j=0;j<3;j++){var f=X.mk(G.feather,X.fm(j%2?0xffffff:0x9fd0ff),[.05,.17,.02],false);f.position.set((j-1)*.06,-X.L.arm+.02,-.07);f.rotation.x=Math.PI+.3;g.add(f)}})}],
+  chest:['Pegasus Coat',function(X){chestCap(X,0xffffff,1.15,.1);for(var i=0;i<4;i++){var f=X.mk(G.feather,X.fm(i%2?0x9fd0ff:0xffffff),[.07,.18,.022],false);var h=X.onBody(0,.6-i*.3,.04);f.position.copy(h.p);f.rotation.x=Math.PI-.4;X.fgBody.add(f)}longTail(X,[0xffffff,0x9fd0ff],3,1)}],
+  feet:['Pegasus Hooves',function(X){shoe(X,0xf1e6d8,1,.55,.95,.0,.05);hooves(X,X.fm(0xd8c9b6));X.fgFoot.forEach(function(g){[-1,1].forEach(function(s){var f=X.mk(G.feather,X.fm(0x9fd0ff),[.04,.12,.02],false);f.position.set(s*.08,.08,-.12);f.rotation.x=Math.PI-.7;g.add(f)})})}],
+  wings:['Pegasus Wings',function(X){wingSet(X,1,[0xffffff,0xe6f0ff,0x9fd0ff],{n:5,size:1.05})}]
+ }},
+ frog:{n:'Frog',req:['climb','swim'],tier:'Two-stat mix',col:'#5fcf6a',parts:{
+  ears:['Frog Eye Bulges',function(X){[-1,1].forEach(function(s){var b=X.mk(G.ico2,X.fm(0x5fcf6a),[.2,.16,.2]);b.position.set(s*X.a*.46,X.b*.88,-X.c*.1);X.fgHead.add(b);var r=X.mk(G.ico2,X.fm(0xb6f08a),[.11,.09,.09],false);r.position.set(s*X.a*.46,X.b*.88+.07,X.c*.06);X.fgHead.add(r)})}],
+  face:['Wide Frog Mouth',function(X){X.flags.mouthMul=1.7;dotsHead(X,0x2f8f5b,.06,X.L.my+.34,.025,.05);[-1,1].forEach(function(s){var c=X.mk(G.ico2,X.fm(0x5fcf6a),[.18,.1,.08],false);X.put(X.fgHead,c,X.onHead(s*.58,X.L.my+.02,.02))})}],
+  arms:['Sticky Frog Hands',function(X){sleeves(X,0x5fcf6a,.9,1);mitts(X,0x5fcf6a,.15,.12,.15,.0,.0);X.fgArm.forEach(function(g){for(var j=-1;j<=1;j++){var p=X.mk(G.ico2,X.fm(0xb6f08a),[.058,.058,.05],false);p.position.set(j*.075,-X.L.arm-.1,.06);g.add(p)}})}],
+  chest:['Frog Throat Sac',function(X){chestCap(X,0xf4f7b0,1.0,.1);X.put(X.fgBody,X.mk(G.ico2,X.fm(0xf4f7b0),[.3,.2,.16]),X.onBody(0,.85,.04));bodyDots(X,X.fm(0x2f8f5b),8,.06,false,5)}],
+  feet:['Webbed Frog Feet',function(X){shoe(X,0x5fcf6a,1.1,.7,1.25,.04);webFoot(X,0x9be07a,.3,.36);footBumps(X,0xb6f08a,3,.05,.08)}]
+ }},
+ bat:{n:'Bat',req:['climb','fly'],tier:'Two-stat mix',wings:true,col:'#4a2f66',parts:{
+  ears:['Big Bat Ears',function(X){earsOf(X,{geo:G.cone4,col:0x4a2f66,inner:0xd98ae0,w:.21,h:.62,d:.1,x:.52,y:.78,out:.22})}],
+  face:['Bat Nose and Fangs',function(X){var n=X.mk(G.cone3,X.fm(0x6a4a8c),[2.3,2.3,2.3],false);X.put(X.fgHead,n,X.onHead(0,X.L.my+.22,.03));fangs(X,0xffffff,1.3)}],
+  arms:['Bat Claws',function(X){sleeves(X,0x4a2f66,.88,1);mitts(X,0x4a2f66,.14,.12,.14,.0,.0);armClaws(X,0x2a1a2e,3,.2,.036)}],
+  chest:['Bat Fur Chest',function(X){chestCap(X,0x6a4a8c,1.15,.1);for(var i=0;i<7;i++){var u=(i/6-.5)*1.5;var f=X.mk(G.cone4,X.fm(0x8a6aac),[.05,.15,.05],false);X.put(X.fgBody,f,X.onBody(u,.2-Math.abs(u)*.4,.02))}}],
+  feet:['Bat Claw Feet',function(X){shoe(X,0x4a2f66,1,.9,1,.0);footCones(X,0x2a1a2e,3,.13,.034,.0,-.02,Math.PI/2+.5)}],
+  wings:['Bat Wings',function(X){[-1,1].forEach(function(s){wingMount(X,s,function(g){g.add(batWingMesh(X,0x4a2f66,s,1.6))})})}]
+ }},
+ penguin:{n:'Penguin',req:['swim','fly'],tier:'Two-stat mix',col:'#232837',parts:{
+  ears:['Penguin Feather Tufts',function(X){[-1,1].forEach(function(s){for(var i=0;i<3;i++){var f=X.mk(G.feather,X.fm(i%2?0xff9a2a:0xffc83d),[.05,.3-i*.04,.022]);f.position.set(s*X.a*(.64+i*.05),X.b*(.3+i*.1),X.c*.25);f.rotation.z=-s*(.9+i*.25);f.rotation.x=-.5-i*.1;X.fgHead.add(f)}})}],
+  face:['Penguin Beak',function(X){var up=X.mk(G.beak,X.fm(0xff9a2a),[1.6,.75,1.5]);X.put(X.fgHead,up,X.onHead(0,X.L.my+.22,.07));var lo=X.mk(G.beak,X.fm(0xe07a10),[1.3,.5,1.0]);X.put(X.fgHead,lo,X.onHead(0,X.L.my+.14,.06))}],
+  arms:['Penguin Flippers',function(X){sleeves(X,0x232837,1.05,1.1,true);mitts(X,0x232837,.13,.17,.035,.02,.0);X.fgArm.forEach(function(g,i){var s=i?1:-1;var w=X.mk(G.ico2,X.fm(0xffffff),[.012,X.L.arm*.4,.03],false);w.position.set(-s*.02,-X.L.arm*.5,.045);g.add(w)})}],
+  chest:['Black-and-White Penguin Belly',function(X){chestCap(X,0x232837,1.3,.1,1.04);chestCap(X,0xffffff,1.0,.12,1.06);var t=X.mk(G.cone4,X.fm(0x232837),[.12,.24,.1]);t.position.set(0,.3,-X.bz-.02);t.rotation.x=-2.1;X.fgBody.add(t)}],
+  feet:['Penguin Feet',function(X){shoe(X,0xff9a2a,1.1,.5,1.15,.04,-.03);webFoot(X,0xff9a2a,.3,.32)}]
+ }},
+ bear:{n:'Bear',req:['run','climb','swim'],tier:'Three-stat mix',col:'#8a5a3b',parts:{
+  ears:['Round Bear Ears',function(X){earsOf(X,{geo:G.ico2,col:0x8a5a3b,inner:0xd9b38c,w:.18,h:.18,d:.09,x:.6,y:.8,out:.4})}],
+  face:['Bear Muzzle',function(X){muzzle(X,0xd9b38c,.3,.2,.17,.2,.05);nose(X,0x4a2f22,.075,.31,.16)}],
+  arms:['Bear Paws',function(X){sleeves(X,0x8a5a3b,1.35,1);mitts(X,0x8a5a3b,.21,.19,.2,.0,.01);X.fgArm.forEach(function(g){var p=X.mk(G.ico2,X.fm(0xd9b38c),[.08,.05,.04],false);p.position.set(0,-X.L.arm-.02,.17);g.add(p)})}],
+  chest:['Fluffy Bear Chest',function(X){chestCap(X,0x8a5a3b,1.2,.1);chestCap(X,0xd9b38c,.75,.14,1.05);puffsOnBody(X,0x8a5a3b,[[-.6,.75],[-.2,.88],[.2,.88],[.6,.75]],.1);tailBall(X,0x8a5a3b,.14,.36)}],
+  feet:['Bear Claws',function(X){shoe(X,0x8a5a3b,1.2,1,1.15,.0);footCones(X,0xf3e8d2,3,.09,.026,.0,-.03,Math.PI/2+.3);X.fgFoot.forEach(function(g){var p=X.mk(G.ico2,X.fm(0xd9b38c),[.09,.02,.09],false);p.position.set(0,-.12,.05);g.add(p)})}]
+ }},
+ griffin:{n:'Griffin',req:['run','climb','fly'],tier:'Three-stat mix',wings:true,col:'#d9a441',parts:{
+  ears:['Griffin Feather Ears',function(X){earsOf(X,{geo:G.cone4,col:0xd9a441,inner:0xfff2d0,w:.14,h:.4,d:.08,x:.55,y:.8,out:.25});[-1,1].forEach(function(s){var f=X.mk(G.feather,X.fm(0xfff2d0),[.05,.2,.02],false);f.position.set(s*X.a*.55-s*.1,X.b*.8+.36,-X.c*.05);f.rotation.z=-s*.5;X.fgHead.add(f)})}],
+  face:['Eagle Beak',function(X){var b=X.mk(G.beak,X.fm(0xf0b020),[1.6,1.4,1.8]);X.put(X.fgHead,b,X.onHead(0,X.L.my+.2,.07));var h=X.mk(G.tooth,X.fm(0xf0b020),[1.7,1.7,1.7],false);h.rotation.x=Math.PI;h.position.set(0,-.07,.21);b.add(h);[-1,1].forEach(function(s){var c=X.mk(G.ico2,X.fm(0xfff2d0),[.16,.12,.08],false);X.put(X.fgHead,c,X.onHead(s*.82,-.2,.02))})}],
+  arms:['Griffin Claws',function(X){sleeves(X,0xd9a441,1.18,1);mitts(X,0xd9a441,.16,.15,.16,.0,.0);armClaws(X,0xf0b020,3,.14,.034);X.fgArm.forEach(function(g){var c=X.mk(G.ico2,X.fm(0xfff2d0),[.15,.06,.15],false);c.position.set(0,-X.L.arm*.35,0);g.add(c)})}],
+  chest:['Lion Fur Chest',function(X){chestCap(X,0xd9a441,1.2,.1);puffsOnBody(X,0x8a5a2b,[[-.7,.7],[-.4,.86],[0,.92],[.4,.86],[.7,.7]],.13);tail(X,[[0,.3,-X.bz*.9],[0,.3,-X.bz-.4],[0,.5,-X.bz-.7],[0,.8,-X.bz-.6]],.05,X.fm(0xd9a441),X.fm(0x8a5a2b))}],
+  feet:['Griffin Talons',function(X){shoe(X,0xd9a441,1.1,1,1.1,.0);footCones(X,0xf0b020,3,.14,.036,.01,-.03,Math.PI/2+.25)}],
+  wings:['Griffin Wings',function(X){wingSet(X,1,[0xd9a441,0x8a5a2b,0xfff2d0],{n:6,size:1.18})}]
+ }},
+ duck:{n:'Duck',req:['run','swim','fly'],tier:'Three-stat mix',wings:true,col:'#ffe066',parts:{
+  ears:['Duck Feather Tufts',function(X){tufts(X,[0xffe066,0xffffff],3,.24,{out:.1})}],
+  face:['Duck Bill',function(X){var u=X.mk(G.ico2,X.fm(0xffa31a),[.3,.075,.2]);X.put(X.fgHead,u,X.onHead(0,X.L.my+.24,.12));var l=X.mk(G.ico2,X.fm(0xff8a1a),[.24,.05,.15],false);X.put(X.fgHead,l,X.onHead(0,X.L.my+.1,.09));dotsHead(X,0x7a3a10,.06,X.L.my+.28,.02,.2)}],
+  arms:['Duck Feathered Arms',function(X){sleeves(X,0xffffff,1.05,1);mitts(X,0xffa31a,.2,.04,.17,.0,.02);armFeathers(X,[0xffe066,0xffffff],3,.22)}],
+  chest:['Duck Neck Ring',function(X){chestCap(X,0xffffff,1.15,.1);chestCap(X,0xffe066,.7,.16,1.05);var r=X.mk(new THREE.TorusGeometry(X.bx*.8,.05,5,16),X.fm(0xffffff));r.rotation.x=Math.PI/2;r.position.y=.98;X.fgBody.add(r);var t=X.mk(G.feather,X.fm(0xf2f2f2),[.12,.3,.03]);t.position.set(0,.45,-X.bz);t.rotation.x=-1.9;X.fgBody.add(t)}],
+  feet:['Webbed Duck Feet',function(X){shoe(X,0xffa31a,1.1,.45,1.25,.04,-.04);webFoot(X,0xffa31a,.3,.36)}],
+  wings:['Duck Wings',function(X){wingSet(X,1,[0xffffff,0xfff2b0,0xe6e6e6],{n:4,size:.95})}]
+ }},
+ squirrel:{n:'Flying Squirrel',req:['climb','swim','fly'],tier:'Three-stat mix',wings:true,col:'#9a8268',parts:{
+  ears:['Round Squirrel Ears',function(X){earsOf(X,{geo:G.ico2,col:0x9a8268,inner:0xf3e8d2,w:.15,h:.19,d:.08,x:.6,y:.82,out:.3});[-1,1].forEach(function(s){var t=X.mk(G.cone4,X.fm(0x4a3a30),[.04,.14,.04],false);t.position.set(s*(X.a*.6+.1),X.b*.8+.27,-X.c*.05);t.rotation.z=-s*.4;X.fgHead.add(t)})}],
+  face:['Squirrel Muzzle',function(X){eyeRings(X,0x4a3a30,2.1);muzzle(X,0xf3e8d2,.2,.13,.13,.22,.04);nose(X,0xff8fa3,.04,.3,.12);[-1,1].forEach(function(s){var t=X.mk(G.sph,X.fm(0xffffff),[.03,.05,.02],false);X.put(X.fgHead,t,X.onHead(s*.045,X.L.my+.04,.09))});whisk(X,0x4a3a30,2,.2,X.L.my+.22,.24)}],
+  arms:['Gliding Squirrel Arms',function(X){sleeves(X,0x9a8268,1.0,1);mitts(X,0x9a8268,.15,.13,.15,.0,.0);X.fgArm.forEach(function(g,i){var s=i?1:-1;var m=glideMesh(X,G.glideS,0xb8a285,s,.85);m.position.set(s*.05,-.02,-.01);g.add(m)})}],
+  chest:['Fluffy Squirrel Chest',function(X){chestCap(X,0xf3e8d2,1.05,.1);puffsOnBody(X,0xf3e8d2,[[-.5,.7],[0,.82],[.5,.7]],.1);[[0,.34,-.55,.17,0x9a8268],[0,.62,-.72,.2,0xb8a285],[0,.96,-.7,.22,0x9a8268],[0,1.28,-.55,.19,0xb8a285]].forEach(function(p){var m=X.mk(G.ico2,X.fm(p[4]),[p[3],p[3]*1.2,p[3]]);m.position.set(p[0],p[1],p[2]-X.bz*.55);X.fgBody.add(m)})}],
+  feet:['Squirrel Feet',function(X){shoe(X,0x9a8268,1.0,.9,1.0,.0);footCones(X,0x4a3a30,3,.07,.02,.0,-.03,Math.PI/2+.4);X.fgFoot.forEach(function(g){var f=X.mk(G.ico2,X.fm(0xf3e8d2),[.16,.07,.14],false);f.position.set(0,.06,-.02);g.add(f)})}],
+  wings:['Flying Squirrel Gliding Membrane',function(X){[-1,1].forEach(function(s){wingMount(X,s,function(g){var m=glideMesh(X,G.glide,0xb8a285,s,1.3);g.add(m);var e=glideMesh(X,G.glide,0xf3e8d2,s,1.12);e.position.z=.004;e.position.y=-.01;g.add(e)})})}]
+ }},
+ dragon:{n:'Dragon',req:['run','climb','swim','fly'],tier:'Legendary',wings:true,col:'#c23a3a',parts:{
+  ears:['Dragon Horns',function(X){earsOf(X,{geo:G.cone4,col:0xe8d9b0,w:.09,h:.52,d:.09,x:.5,y:.78,out:.45,lean:-.7});earsOf(X,{geo:G.cone4,col:0xe8d9b0,w:.06,h:.28,d:.06,x:.82,y:.55,out:1.0,lean:-.5});[-1,1].forEach(function(s){var r=X.mk(G.ico2,X.fm(0xc23a3a),[.08,.05,.08],false);r.position.set(s*X.a*.5,X.b*.76,-X.c*.1);X.fgHead.add(r)})}],
+  face:['Dragon Snout and Fangs',function(X){muzzle(X,0xc23a3a,.28,.17,.28,.16,.06);dotsHead(X,0x2a1a2e,.07,X.L.my+.3,.03,.14);fangs(X,0xffffff,1.9,X.L.mw*.95);[-1,1].forEach(function(s){var b=X.mk(G.cone4,X.fm(0x7a1a2a),[.07,.17,.06],false);X.put(X.fgHead,b,X.onHead(s*X.L.eg,X.L.ey+.34,.03));b.rotateZ(-s*.4);var c=X.mk(G.cone4,X.fm(0x7a1a2a),[.06,.15,.05],false);X.put(X.fgHead,c,X.onHead(s*.86,-.2,.02));c.rotateZ(-s*1.2)})}],
+  arms:['Dragon Claws',function(X){sleeves(X,0xc23a3a,1.15,1);mitts(X,0xc23a3a,.16,.15,.16,.0,.0);armClaws(X,0x2a1a2e,3,.15,.04);X.fgArm.forEach(function(g,i){var s=i?1:-1;for(var j=0;j<3;j++){var t=X.mk(G.cone4,X.fm(0xffc83d),[.04,.1,.04],false);t.position.set(s*.1,-X.L.arm*.2-j*.1,-.02);t.rotation.z=-s*1.3;g.add(t)}})}],
+  chest:['Legendary Dragon Scales',function(X){chestCap(X,0xc23a3a,1.2,.1);for(var i=0;i<4;i++){var p=X.mk(G.ico2,X.fm(0xffc83d),[X.bx*(.55-i*.06),.05,.075],false);X.put(X.fgBody,p,X.onBody(0,.55-i*.3,.03))}backSpikes(X,0x7a1a2a,4,.2,.95,.45);tail(X,[[0,.3,-X.bz*.9],[0,.3,-X.bz-.4],[0,.45,-X.bz-.8],[0,.7,-X.bz-.9]],.06,X.fm(0xc23a3a),X.fm(0xffc83d))}],
+  feet:['Dragon Talons',function(X){shoe(X,0xc23a3a,1.1,1,1.15,.0);footCones(X,0x2a1a2e,3,.15,.04,.01,-.03,Math.PI/2+.3);X.fgFoot.forEach(function(g){var h=X.mk(G.cone4,X.fm(0xffc83d),[.04,.1,.04],false);h.position.set(0,.0,-.27);h.rotation.x=-Math.PI/2-.4;g.add(h)})}],
+  wings:['Legendary Dragon Wings',function(X){[-1,1].forEach(function(s){wingMount(X,s,function(g){g.add(batWingMesh(X,0xc23a3a,s,2.0));var inn=batWingMesh(X,0x7a1a2a,s,1.55);inn.position.z=-.004;g.add(inn);[[.95,-.15],[.85,.25],[.55,.62]].forEach(function(p){var L=Math.hypot(p[0],p[1])*2.0,rb=X.mk(G.cyl,X.fm(0xffc83d),[.016,L,.016],false);rb.position.set(s*p[0]*1.0,p[1]*1.0,.006);rb.rotation.z=Math.atan2(p[1],s*p[0])-Math.PI/2;g.add(rb)});[[.95,-.15],[.85,.25]].forEach(function(p){var sp=X.mk(G.cone4,X.fm(0xffc83d),[.04,.12,.04],false);sp.position.set(s*p[0]*2.0,p[1]*2.0,0);sp.rotation.z=-s*1.2;g.add(sp)})})})}]
+ }}
 };
+var SOUL_ORDER=['rabbit','gorilla','dolphin','eagle','goat','tiger','pegasus','frog','bat','penguin','bear','griffin','duck','squirrel','dragon'];
+var STATN2={run:'Run',climb:'Climb',swim:'Swim',fly:'Fly'};
+function soulReq(id){return SOULS[id].req.map(function(s){return STATN2[s]}).join(' + ')}
+
 
 /* ---------- the monster ---------- */
 function createMonster(rec){
@@ -755,8 +812,9 @@ function createMonster(rec){
   function fm(hex){return fmc[hex]||(fmc[hex]=M(std(hex)))}
   function outline(m,k){var o=new THREE.Mesh(m.geometry,mats.outline);o.scale.setScalar(k||1.05);m.add(o)}
 
+  var baseBelly=null,baseEars=[],baseNose=null;
   var body=mesh(G.ico2,mats.skin,[bx,by,bz],[0,.52,0]);outline(body,1.05);root.add(body);
-  if(L.belly){var bl=mesh(G.sph,mats.belly,[bx*.58,by*.62,.1],[0,.5,bz*.93],false);root.add(bl)}
+  if(L.belly){var bl=mesh(G.sph,mats.belly,[bx*.58,by*.62,.1],[0,.5,bz*.93],false);root.add(bl);baseBelly=bl}
   var feet=[-1,1].map(function(s){var f=mesh(G.ico2,mats.skin2,[.2,.12,.28],[s*.24,.11,.15]);f.userData.bs=f.scale.clone();outline(f,1.1);root.add(f);return f});
   var arms=[-1,1].map(function(s){
     var g=new THREE.Group();g.position.set(s*bx*.98,.7,.04);
@@ -795,7 +853,7 @@ function createMonster(rec){
   if(L.nose!=='none'){
     var nh=new THREE.Group();
     nh.add(L.nose==='dot'?mesh(G.sph,mats.dark,[.036,.03,.025],null,false):L.nose==='button'?mesh(G.sph,mats.skin2,[.075,.06,.05],null,false):mesh(G.cone3,mats.skin2,[1.2,1.2,1.2],null,false));
-    place(nh,0,L.my+.2,0);
+    place(nh,0,L.my+.2,0);baseNose=nh;
   }
 
   var mouthHolder=new THREE.Group(),mouthG=new THREE.Group();mouthHolder.add(mouthG);place(mouthHolder,0,L.my,0);
@@ -828,7 +886,7 @@ function createMonster(rec){
     if(L.ear==='round'){m=mesh(G.ico2,mats.acc,[.2,.2,.1]);h.rotation.z=-s*.5}
     else if(L.ear==='pointy'){m=mesh(G.cone4,mats.acc,[.2,.46,.12]);m.position.y=.2;h.rotation.z=-s*.75}
     else{m=mesh(G.ico2,mats.acc,[.13,.3,.09]);m.position.y=-.2;h.rotation.z=-s*.25}
-    outline(m,1.1);h.add(m);h.position.set(s*a*.86,b*(L.ear==='droop'?.35:.5),-.1);head.add(h);
+    outline(m,1.1);h.add(m);h.position.set(s*a*.86,b*(L.ear==='droop'?.35:.5),-.1);head.add(h);baseEars.push(h);
   });
   var topY=b*.98;
   if(L.top==='sprout'){
@@ -862,20 +920,21 @@ function createMonster(rec){
   function clearGroup(g){
     for(var i=g.children.length-1;i>=0;i--){var ch=g.children[i];g.remove(ch);ch.traverse(function(o){if(o.geometry&&!SHARED.has(o.geometry))o.geometry.dispose()})}
   }
-  var lastPlan={},lastKey='';
+  var lastKey='';
   function rebuildFeatures(first){
-    var plan=lookPlan(rec.stats,rec.seed),key=JSON.stringify(plan);
+    var eq=rec.equip||{},key=JSON.stringify(eq);
     if(!first&&key===lastKey)return null;
     [fgBody,fgHead].concat(fgArm,fgFoot).forEach(clearGroup);
     X.extra.forEach(function(m){m.dispose()});X.extra=[];X.wings=[];X.spin=[];X.gm=null;flags.mouthMul=1;
     feet.forEach(function(f){f.scale.copy(f.userData.bs)});
     arms.forEach(function(r){r.seg.scale.copy(r.bs);r.seg.position.y=-L.arm*.5;r.hand.scale.setScalar(r.bh);r.hand.position.y=-L.arm});
-    Object.keys(plan).forEach(function(an){var p=plan[an],k=clamp(.7+.09*p,.7,1.15);for(var i=0;i<p;i++)PARTS[an][i][1](X,k)});
+    SLOTS.forEach(function(sl){var id=eq[sl],S=id&&SOULS[id];if(S&&S.parts[sl])S.parts[sl][1](X)});
+    var hasE=!!(eq.ears&&SOULS[eq.ears]),hasF=!!(eq.face&&SOULS[eq.face]),hasC=!!(eq.chest&&SOULS[eq.chest]);
+    baseEars.forEach(function(e){e.visible=!hasE});if(baseNose)baseNose.visible=!hasF;if(baseBelly)baseBelly.visible=!hasC;
+    put(head,mouthHolder,onHead(0,L.my,hasF?.04:0));
     buildMouth(mouthAl===null?rec.align:mouthAl,true);
-    var gained=[];Object.keys(plan).forEach(function(an){var o=lastPlan[an]||0;if(plan[an]>o)gained.push({an:an,names:PARTS[an].slice(o,plan[an]).map(function(x){return x[0]})})});
-    lastPlan=plan;lastKey=key;
-    if(!first&&gained.length)featT=0;
-    return{gained:gained,plan:plan};
+    lastKey=key;if(!first)featT=0;
+    return{changed:!first};
   }
 
   var shown=rec.align,tmpC=new THREE.Color();
@@ -907,7 +966,7 @@ function createMonster(rec){
     waveNow:function(){wave=1.2},
     emote:function(n){if(n==='hop')api.hop();else if(n==='wave')wave=1.2;else if(EMD[n]){em={n:n,t:0,h:0};if(n==='cheer'||n==='backflip')api.hop()}},
     emoting:function(){return!!em},
-    refresh:function(){var r=rebuildFeatures(false);if(r&&r.gained.length)burst(tmpV.set(0,1,0).add(root.position),[0x9bff9b,0xffffff,0xffe27a],24,2.4,{g:3,life:1,size:1.1});return r},
+    refresh:function(){var r=rebuildFeatures(false);if(r&&r.changed)burst(tmpV.set(0,1,0).add(root.position),[0x9bff9b,0xffffff,0xffe27a],24,2.4,{g:3,life:1,size:1.1});return r},
     update:function(t,dt,pointer){
       if(Math.abs(shown-rec.align)>.05){var d=rec.align-shown;shown+=Math.sign(d)*Math.min(Math.abs(d),38*dt);applyLook(shown)}
       var br=Math.sin(t*2+ph)*.025;body.scale.set(bx*(1-br*.5),by*(1+br),bz*(1-br*.5));
@@ -1010,14 +1069,14 @@ var MAX=12,KEY='cng-garden-v2',hot=window.claude&&window.claude.hot;
 var state=null;
 function newRec(born){
   var seed=Math.floor(Math.random()*1e9),al=born==='light'?25+Math.random()*6:born==='dark'?-25-Math.random()*6:(Math.random()-.5)*8;
-  return{id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e4),seed:seed,name:genName(seed),born:born,align:Math.round(al*10)/10,love:0,stats:{run:1,climb:1,swim:1,fly:1,stamina:1},dna:{}};
+  return{id:'m'+Date.now().toString(36)+Math.floor(Math.random()*1e4),seed:seed,name:genName(seed),born:born,align:Math.round(al*10)/10,love:0,souls:{},equip:{},stats:{run:1,climb:1,swim:1,fly:1,stamina:1},dna:{}};
 }
 function freshState(){return{fruits:{apple:3},stock:null,unlocked:1,v:2,monsters:[newRec('basic')],sel:0,eggs:{basic:2,light:1,dark:1},mats:{},coins:20,run:null,bossFirst:{},keys:{nitro:'Shift',dash:'Space'},opts:{music:.5,sfx:.8,cheats:false}}}
 function norm(s){
   if(!s||!Array.isArray(s.monsters)||!s.monsters.length)return null;
   var ok=s.monsters.every(function(m){return m&&typeof m.seed==='number'&&m.stats});if(!ok)return null;
   s.monsters.forEach(function(m){m.dna=m.dna||{};m.align=+m.align||0;['run','climb','swim','fly','stamina'].forEach(function(k){if(typeof m.stats[k]!=='number')m.stats[k]=1})});
-  s.eggs=s.eggs||{basic:0,light:0,dark:0};s.fruits=s.fruits||{};s.monsters.forEach(function(m){m.love=+m.love||0});s.mats=s.mats||{};s.coins=s.coins||0;s.bossFirst=s.bossFirst||{};s.unlocked=s.unlocked||1;s.keys=s.keys||{nitro:'Shift',dash:'Space'};s.opts=Object.assign({music:.5,sfx:.8,cheats:false},s.opts||{});s.sel=clamp(s.sel|0,0,s.monsters.length-1);s.v=2;
+  s.eggs=s.eggs||{basic:0,light:0,dark:0};s.fruits=s.fruits||{};s.monsters.forEach(function(m){m.love=+m.love||0;syncSouls(m)});s.mats=s.mats||{};s.coins=s.coins||0;s.bossFirst=s.bossFirst||{};s.unlocked=s.unlocked||1;s.keys=s.keys||{nitro:'Shift',dash:'Space'};s.opts=Object.assign({music:.5,sfx:.8,cheats:false},s.opts||{});s.sel=clamp(s.sel|0,0,s.monsters.length-1);s.v=2;
   return s;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}try{hot&&hot.snapshot&&hot.snapshot(function(){return state})}catch(e){}}
@@ -1064,7 +1123,7 @@ function renderDNA(){
     (A.rare?['light']:TIERS).forEach(function(t){var n=(state.mats[k]||{})[t]||0;if(!n)return;var bt=document.createElement('button');bt.type='button';bt.dataset.dna=k+':'+t;bt.textContent=(A.rare?'Use':TIERN[t])+' ×'+n;bt.setAttribute('aria-label','Feed '+t+' '+A.n+' DNA, '+n+' owned');li.appendChild(bt)});
     ul.appendChild(li);
   });
-  $('dnanote').textContent=any?'Each DNA raises stats and grows animal parts on your monster. Mixed animals give half to each stat.':'No DNA yet. Win races on the World map to earn it.';
+  $('dnanote').textContent=any?'Each DNA raises stats. Reach 10, 20, 30... in a stat to unlock Soul points, then equip them in Soul Link.':'No DNA yet. Win races on the World map to earn it.';
   setButtons();
 }
 function renderPanel(){
@@ -1084,10 +1143,78 @@ function renderPanel(){
   STATS.forEach(function(s,i){var li=ul.children[i],v=m.stats[s[0]];li.querySelector('i').style.width=clamp(v/cap*100,3,100)+'%';li.querySelector('output').textContent=fmt(v)});
   renderLooks(m);renderEggs();renderDNA();renderBasket();
 }
+/* ---------- Soul Link: unlocked Souls + equipment ---------- */
+function soulCalc(rec,id){var m=99;SOULS[id].req.forEach(function(k){m=Math.min(m,Math.floor(((rec.stats[k]||0)+1e-9)/10))});return Math.max(0,Math.min(5,m))}
+function equippedCount(rec,id,except){var n=0;SLOTS.forEach(function(sl){if(sl!==except&&rec.equip[sl]===id)n++});return n}
+function syncSouls(rec){
+  rec.souls=rec.souls&&typeof rec.souls==='object'?rec.souls:{};rec.equip=rec.equip&&typeof rec.equip==='object'?rec.equip:{};var g=[];
+  SOUL_ORDER.forEach(function(id){var c=soulCalc(rec,id),o=+rec.souls[id]||0;if(c>o){rec.souls[id]=c;g.push({id:id,from:o,to:c})}else rec.souls[id]=o});
+  SLOTS.forEach(function(sl){var id=rec.equip[sl];if(id&&(!SOULS[id]||!SOULS[id].parts[sl]))delete rec.equip[sl]});
+  SOUL_ORDER.forEach(function(id){while(equippedCount(rec,id)>rec.souls[id]){for(var i=SLOTS.length-1;i>=0;i--)if(rec.equip[SLOTS[i]]===id){delete rec.equip[SLOTS[i]];break}}});
+  return g;
+}
+function canEquip(rec,slot,id){
+  var S=SOULS[id];if(!S)return 'Unknown Soul';if(!S.parts[slot])return S.n+' has no '+SLOTN[slot]+' Soul';
+  if((rec.souls[id]||0)<1)return S.n+' is still locked';if(rec.equip[slot]===id)return '';
+  if(equippedCount(rec,id)>=rec.souls[id])return 'All '+S.n+' Souls are in use ('+rec.souls[id]+'/'+rec.souls[id]+')';return '';
+}
+function soulTotals(rec){var tot=0,eq=0;SOUL_ORDER.forEach(function(id){tot+=rec.souls[id]||0});SLOTS.forEach(function(sl){if(rec.equip[sl])eq++});return{total:tot,equipped:eq,free:tot-eq}}
+function doEquip(slot,id){
+  var r=curRec();if(!r)return;
+  if(!id){if(!r.equip[slot])return;delete r.equip[slot]}
+  else{var why=canEquip(r,slot,id);if(why){toast(why);return}r.equip[slot]=id}
+  save();if(cur)cur.refresh();blip(id?820:520,.06,'triangle');renderSoul();renderLooks(r);
+}
+function autoDress(){
+  var r=curRec();if(!r)return;r.equip={};
+  SLOTS.forEach(function(sl){var best=null,bs=-1;SOUL_ORDER.forEach(function(id){if(canEquip(r,sl,id))return;var sc=(r.souls[id]||0)*10-equippedCount(r,id)*4+Math.random();if(sc>bs){bs=sc;best=id}});if(best)r.equip[sl]=best});
+  save();if(cur)cur.refresh();blip(900,.08,'triangle');renderSoul();renderLooks(r);
+}
+var soulSlot='ears';
+function renderSoul(){
+  var r=curRec(),box=$('soul');if(!r||box.hidden)return;
+  $('sname').textContent=r.name;var t=soulTotals(r);
+  $('ssum').textContent='Souls unlocked '+t.total+' · equipped '+t.equipped+' · available '+t.free;
+  var sl=$('sslots');sl.innerHTML='';
+  SLOTS.forEach(function(k){var id=r.equip[k],b=document.createElement('button');b.type='button';b.className='slotb'+(k===soulSlot?' on':'');b.dataset.slot=k;
+    b.innerHTML='<b>'+SLOTN[k]+'</b><small></small>';b.querySelector('small').textContent=id?SOULS[id].parts[k][0]:'Empty';if(id)b.style.borderColor=SOULS[id].col;sl.appendChild(b)});
+  $('slisth').textContent='Choose '+SLOTN[soulSlot]+' Soul';
+  var ul=$('slist');ul.innerHTML='';var lastTier='';
+  SOUL_ORDER.forEach(function(id){
+    var S=SOULS[id],have=r.souls[id]||0,used=equippedCount(r,id),part=S.parts[soulSlot];
+    if(S.tier!==lastTier){lastTier=S.tier;var h=document.createElement('li');h.className='sgrp';h.textContent=S.tier;ul.appendChild(h)}
+    var li=document.createElement('li'),on=r.equip[soulSlot]===id,locked=have<1,nopart=!part;
+    li.className='srow'+(locked?' locked':'')+(on?' eq':'');
+    var btn='',why=canEquip(r,soulSlot,id);
+    if(on)btn='<button type="button" data-eq="'+id+'" data-act="off">Remove</button>';
+    else if(locked)btn='<button type="button" disabled>Locked</button>';
+    else if(nopart)btn='<button type="button" disabled>No '+SLOTN[soulSlot].toLowerCase()+'</button>';
+    else if(why)btn='<button type="button" disabled>All used</button>';
+    else btn='<button type="button" data-eq="'+id+'" data-act="on">Equip</button>';
+    li.innerHTML='<i class="sw" style="background:'+S.col+'"></i><span class="sn"><b></b> <em class="stg '+(locked?'lk':'ul')+'">'+(locked?'LOCKED':'UNLOCKED')+'</em><br><small class="sp"></small></span><span class="sc"><b>'+have+'/5</b><br><small>'+used+' on · '+(have-used)+' free</small></span>'+btn;
+    li.querySelector('b').textContent=S.n;
+    li.querySelector('.sp').textContent=locked?('Needs '+soulReq(id)+' at 10'+(S.req.length>1?' each':'')):(part?part[0]:'No '+SLOTN[soulSlot]+' Soul')+(S.req.length>1?' · '+soulReq(id):'');
+    ul.appendChild(li);
+  });
+}
+function openSoul(){
+  if(!$('soul').hidden){closeSoul();return}
+  if(app.classList.contains('mapmode')||app.classList.contains('shopmode'))setMode('garden');
+  state.soulSeen=true;save();document.querySelectorAll('.pulse').forEach(function(e){e.classList.remove('pulse')});
+  $('soul').hidden=false;toStage();renderSoul();$('nav-soul').setAttribute('aria-pressed','true');
+}
+function closeSoul(){$('soul').hidden=true;$('nav-soul').setAttribute('aria-pressed','false')}
+function pulseSoul(){['nav-soul','open-soul'].forEach(function(i){var e=$(i);if(e&&$('soul').hidden)e.classList.add('pulse')})}
+function npcEquip(){
+  var eq={},A=SOUL_ORDER[Math.floor(Math.random()*SOUL_ORDER.length)],B=SOUL_ORDER[Math.floor(Math.random()*SOUL_ORDER.length)];
+  SLOTS.forEach(function(sl){if(Math.random()<.2)return;var id=Math.random()<.75?A:B;if(SOULS[id].parts[sl])eq[sl]=id});return eq;
+}
 function renderLooks(m){
-  var plan=lookPlan(m.stats,m.seed),ul=$('looks');ul.innerHTML='';var ks=Object.keys(plan);
-  if(!ks.length){ul.innerHTML='<li><span>Plain and cute</span><span>reach 10 in a stat</span></li>';return}
-  ks.forEach(function(an){var p=plan[an],li=document.createElement('li');li.innerHTML='<span></span><span class="pips"></span>';li.children[0].textContent=ANAMES[an]+(p>=5?' (max)':'');li.children[1].textContent='\u25CF'.repeat(p)+'\u25CB'.repeat(5-p);ul.appendChild(li)});
+  var ul=$('looks');ul.innerHTML='';var t=soulTotals(m),any=false;
+  SOUL_ORDER.forEach(function(id){var have=m.souls[id]||0;if(!have)return;any=true;var li=document.createElement('li');li.innerHTML='<span></span><span class="pips"></span>';
+    li.children[0].textContent=SOULS[id].n+' '+have+'/5'+(equippedCount(m,id)?' ('+equippedCount(m,id)+' on)':'');li.children[1].textContent='\u25CF'.repeat(have)+'\u25CB'.repeat(5-have);ul.appendChild(li)});
+  if(!any)ul.innerHTML='<li><span>No Souls yet</span><span>reach 10 in a stat</span></li>';
+  $('soulsum').textContent='Equipped '+t.equipped+' of 6 slots · '+t.free+' Soul'+(t.free===1?'':'s')+' available';
 }
 function setButtons(){
   var gm=app.classList.contains('mapmode');
@@ -1248,7 +1375,9 @@ function openCodex(){
   h+='<h3 class="cdh">Love</h3><ul class="cdl"><li><i class="ic">'+heartIcon(3)+'</i><span>Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
   h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
   h+='<h3 class="cdh">Animal DNA <small>(race rewards)</small></h3><ul class="cdl">';
-  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i style="background:#8ccf9a"></i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Super rare. +1 stamina.':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3. Grows '+A.n.toLowerCase()+' looks on your monster.')+'</span></li>'});
+  Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i style="background:#8ccf9a"></i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Super rare. +1 stamina.':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
+  h+='</ul><h3 class="cdh">Animal Souls <small>(Soul Link: every 10 points = 1 Soul, max 5)</small></h3><ul class="cdl">';
+  SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+'</b> <em>'+soulReq(id)+' at 10 each</em><br>'+SLOTS.filter(function(k){return S.parts[k]}).map(function(k){return SLOTN[k]+': '+S.parts[k][0]}).join(' · ')+'</span></li>'});
   h+='</ul>';
   box.innerHTML=h;openModal('Item codex',box,[{l:'Close',go:1}],true);
 }
@@ -1553,14 +1682,10 @@ function addCrack(e){
 function finish(){job=null;busy=false;setButtons();renderList();renderPanel()}
 
 /* ---------- DNA ---------- */
-function evolveMsg(r,res){
-  if(!res||!res.gained.length)return'';
-  return res.gained.map(function(g){return ANAMES[g.an]+': '+g.names.join(', ')}).join(' | ');
-}
 function afterStats(){
-  var res=cur&&cur.refresh(),ev=evolveMsg(curRec(),res);
-  if(ev){toast(curRec().name+' is evolving! New look: '+ev);chime([523,659,784,1047])}
-  return ev;
+  var r=curRec(),g=syncSouls(r);if(!g.length)return'';
+  var t=g.map(function(x){return SOULS[x.id].n+' Soul '+x.to+'/5'}).join(', ');
+  toast(r.name+' unlocked '+t+'! Open Soul Link to equip it.');chime([523,659,784,1047]);pulseSoul();save();renderLooks(r);renderSoul();return t;
 }
 function useDNA(k,tier){
   if(busy||!cur)return;var A=ANIMALS[k],bag=state.mats[k];if(!bag||!bag[tier])return;
@@ -1743,6 +1868,7 @@ function setMode(m){
   if(m==='map'){renderMap();var sc2=$('mapscroll');sc2.scrollTop=sc2.scrollHeight;save()}
   if(m==='shop')renderShop();
   if(m==='garden')renderBasket();
+  if(m!=='garden')closeSoul();
   resize();setButtons();
 }
 
@@ -1965,7 +2091,7 @@ function startRace(node){
     var f=center+(Math.random()-.5)*.08,base={},sv={};
     ['run','climb','swim','fly'].forEach(function(t){base[t]=speedOf(avg*f*(isBoss?1:nodeLeans(node).indexOf(t)>=0?1.08:.92)*(.9+Math.random()*.2));sv[t]=Math.max(1,Math.round(avg*f*(.8+Math.random()*.4)))});
     sv.stamina=1;
-    var nrec={id:'n'+i,seed:Math.floor(Math.random()*1e9),align:Math.round((Math.random()-.5)*30),stats:sv,dna:{}};
+    var nrec={id:'n'+i,seed:Math.floor(Math.random()*1e9),align:Math.round((Math.random()-.5)*30),stats:sv,dna:{},equip:npcEquip()};
     var nm=createMonster(nrec);nm.root.userData.sc=.8;raceG.add(nm.root);
     var ns=5+Math.random()*35,nn=3+Math.random()*2;
     R.racers.push({name:(isBoss&&i===0)?'Rex (rival)':names[i],you:false,mon:nm,x:0,y:0,z:RLANES[i+1],lane:i+1,ph:Math.random()*6,sp:0,fin:false,time:0,anim:Math.random()*6,slowUntil:0,dashUntil:0,dashAt:3+Math.random()*5,nS:ns,nE:ns+nn,base:base,pitch:0,col:'#'+new THREE.Color(NPCCOL[i]).getHexString()});
@@ -2228,6 +2354,12 @@ document.addEventListener('click',function(e){
     save();renderPanel();toast('Tester items added')
   }
   else if(t.id==='map-restart')askRestart();
+  else if(t.id==='nav-soul'||t.id==='open-soul')openSoul();
+  else if(t.id==='soul-close')closeSoul();
+  else if(t.id==='soul-auto')autoDress();
+  else if(t.id==='soul-clear'){var rr=curRec();rr.equip={};save();if(cur)cur.refresh();renderSoul();renderLooks(rr)}
+  else if(t.dataset.slot&&t.classList.contains('slotb')){soulSlot=t.dataset.slot;renderSoul()}
+  else if(t.dataset.eq){doEquip(soulSlot,t.dataset.act==='off'?null:t.dataset.eq)}
   else if(t.id==='nav-garden')setMode('garden');
   else if(t.id==='nav-map')setMode('map');
   else if(t.id==='nav-shop')setMode('shop');
@@ -2263,9 +2395,10 @@ function start(d){
   mountMonster(state.monsters[state.sel],1);
   renderList();renderPanel();resize();
   cur.hop();
+  if(!state.soulSeen&&state.monsters.some(function(m){return soulTotals(m).total>0})){pulseSoul();setTimeout(function(){toast('New: Soul Link! Open it to dress your monster with the Souls it has unlocked.')},1400)}
   requestAnimationFrame(frame);
 }
-window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock};
+window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip};
 if(hot&&hot.ready)hot.ready(function(d){start(d)});else start(null);
 })();
 </script>
