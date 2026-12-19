@@ -1610,20 +1610,28 @@ function openCodex(){
 $('codexbtn').addEventListener('click',openCodex);
 
 /* ---------- camera and input ---------- */
-var cam={az:.35,pol:1.12,dist:18},target=new V3(0,1.25,0),pointer=new THREE.Vector2(),drag=null;
+var TOUCHY=window.matchMedia&&matchMedia('(pointer:coarse)').matches,cam={az:.35,pol:1.12,dist:TOUCHY?13:18},PTRS={},pinch=null,target=new V3(0,1.25,0),pointer=new THREE.Vector2(),drag=null;
 function placeCam(){
-  var d=cam.dist*Math.max(1,1.2/camera.aspect);
+  var d=cam.dist*Math.max(1,Math.pow(1.2/camera.aspect,TOUCHY?.45:1));
   camera.position.set(target.x+d*Math.sin(cam.pol)*Math.sin(cam.az),target.y+d*Math.cos(cam.pol),target.z+d*Math.sin(cam.pol)*Math.cos(cam.az));camera.lookAt(target);
 }
 function resize(){var w=stage.clientWidth||1,h=stage.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();placeCam()}
 if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
-canvas.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+if(TOUCHY&&$('hint'))$('hint').textContent='Drag to rotate · Pinch to zoom · Tap your monster';
+function pinchD(){var k=Object.keys(PTRS);return k.length<2?0:Math.hypot(PTRS[k[0]].x-PTRS[k[1]].x,PTRS[k[0]].y-PTRS[k[1]].y)}
+function ptrEnd(e){delete PTRS[e.pointerId];if(Object.keys(PTRS).length<2)pinch=null}
+canvas.addEventListener('pointercancel',function(e){ptrEnd(e);drag=null});
+canvas.addEventListener('pointerdown',function(e){PTRS[e.pointerId]={x:e.clientX,y:e.clientY};if(Object.keys(PTRS).length>=2){pinch={d:pinchD(),dist:cam.dist,zoom:R?R.zoom:1};drag=null;try{canvas.setPointerCapture(e.pointerId)}catch(_){}return}
+  drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',function(e){
+  if(PTRS[e.pointerId]){PTRS[e.pointerId].x=e.clientX;PTRS[e.pointerId].y=e.clientY}
+  if(pinch){var pd=pinchD();if(pd>0&&pinch.d>0){var f=pinch.d/pd;if(R)R.zoom=clamp(pinch.zoom*f,.45,2.4);else{cam.dist=clamp(pinch.dist*f,5,28);placeCam()}}return}
   var r=canvas.getBoundingClientRect();pointer.set(clamp((e.clientX-r.left)/r.width*2-1,-1,1),clamp(-((e.clientY-r.top)/r.height*2-1),-1,1));
   if(!drag)return;if(R){R.az-=(e.clientX-drag.x)*.007;R.el=clamp(R.el+(e.clientY-drag.y)*.005,-.05,1.25);drag.x=e.clientX;drag.y=e.clientY;return}
   cam.az-=(e.clientX-drag.x)*.008;cam.pol=clamp(cam.pol-(e.clientY-drag.y)*.006,.7,1.5);drag.x=e.clientX;drag.y=e.clientY;placeCam();
 });
 canvas.addEventListener('pointerup',function(e){
+  var wasPinch=!!pinch;ptrEnd(e);if(wasPinch){drag=null;return}
   if(!drag)return;var moved=Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy),dt=performance.now()-drag.t;drag=null;
   if(moved<6&&dt<400)clickMonster(e);
 });
