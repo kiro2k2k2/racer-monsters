@@ -74,11 +74,12 @@ details.tester summary{cursor:pointer;font-weight:800}
 details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--ink);background:#fff;font-size:12px;font-weight:800}
 #mname{font-size:12px}
 #mtag{margin:0 0 12px;font-size:13px;color:#5a6a58;font-weight:700}
-.meter-top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.meter-top{display:flex;justify-content:space-between;align-items:flex-end;font-size:13px;margin-bottom:6px}
+#aval{text-align:right}.aboost{display:block;color:#1f9a3a;font-weight:800;font-size:12px}.sboost{color:#1f9a3a;font-weight:800}
 .meter{position:relative;height:14px;border:3px solid var(--ink);background:linear-gradient(90deg,#7a1a1a 0%,#2b1840 12%,#6b4fa0 28%,#fff4d6 50%,#ffe27a 72%,#fff6c8 88%,#ffc83d 100%)}
 .meter i{position:absolute;top:-8px;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:9px solid var(--ink);border-bottom:0;transition:left .2s}
 #stats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-#stats li{display:grid;grid-template-columns:60px 1fr 36px 26px;align-items:center;gap:7px;font-size:13px}
+#stats li{display:grid;grid-template-columns:60px 1fr 62px 26px;align-items:center;gap:7px;font-size:13px}
 .bar{height:12px;border:2px solid var(--ink);background:#fff;overflow:hidden}
 .bar i{display:block;height:100%;transition:width .25s}
 #stats output{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
@@ -338,7 +339,6 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <button type="button" id="slapbtn" class="soulopen slapbtn">Naughty!</button>
     <h2>Your monsters <small id="count"></small></h2>
     <ul id="list"></ul>
-    <p class="note">Eggs are rare. Win boss races on the World map to earn more. Hatching asks you first, and feeding an egg uses it up too.</p>
     <details class="tester cheat-only"><summary>Tester tools</summary>
       <button type="button" data-test="eggs">+1 of each egg</button>
       <button type="button" data-test="dna">+3 Light DNA of every animal</button>
@@ -353,27 +353,25 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <h3>Stats</h3>
     <ul id="stats"></ul>
     <p class="note cheat-only">The + buttons are testing cheats. DNA raises these for real.</p>
-    <p class="note" id="lovenote"></p>
+    <p class="note" id="lovenote" hidden></p>
     <h3>Fruit basket</h3>
     <ul id="basket"></ul>
-    <p class="note" id="basketnote">Drag a fruit onto your monster to feed it. Fruit raises Love.</p>
+    <p class="note" id="basketnote" hidden>Drag a fruit onto your monster to feed it. Fruit raises Love.</p>
     <h3>Feed an egg</h3>
     <div class="feed">
       <button data-feed="basic" type="button"><span>Basic</span><small id="fc-basic"></small></button>
       <button data-feed="light" type="button"><span>Light</span><small id="fc-light"></small></button>
       <button data-feed="dark" type="button"><span>Dark</span><small id="fc-dark"></small></button>
     </div>
-    <p class="note">Each egg moves alignment a little, and it gets harder near the ends. Keep a calm monster at 0 and feed it basic eggs: after 4 it becomes a Beast with spiky hair, after 4 more a King with a golden headband. Other looks change step by step: Cheerful, Happy, Light, Holy (halo) and Angelic (golden aura), or Grumpy, Annoyed, Dark, Unholy (horns) and Devilish (red aura). The ends need many eggs.</p>
     <h3>Evolve with DNA</h3>
     <ul id="dna"></ul>
-    <p class="note" id="dnanote"></p>
+    <p class="note" id="dnanote" hidden></p>
     <h3>Soul Link</h3>
     <ul id="looks"></ul>
     <p class="note" id="soulsum"></p>
     <button type="button" id="open-soul" class="soulopen">Open Soul Link</button>
-    <p class="note">Every 10 points in a stat unlocks 1 Soul point (max 5) for each animal that uses that stat. The Dragon needs all four stats at 20, 40, 60, 80 and 100. Equip Souls in the Soul Link menu to change your monster's look. Souls are equipment capacity, never spent.</p>
   </aside>
-  <div id="topbar"><span class="tpill" id="coins2">0 coins</span><button class="snd" id="snd" type="button">Options</button><button class="snd codexb" id="codexbtn" type="button">Item codex</button></div>
+  <div id="topbar"><span class="tpill" id="coins2">0 coins</span><button class="snd" id="snd" type="button">Options</button><button class="snd codexb" id="codexbtn" type="button">Codex</button></div>
   <div id="soul" hidden role="dialog" aria-label="Soul Link">
     <div class="shead"><b>SOUL LINK</b><span id="sname"></span><button type="button" id="soul-close" aria-label="Close">Close</button></div>
     <p class="ssum" id="ssum"></p>
@@ -564,6 +562,11 @@ var RELICS=[
 ];
 var RELIC_BY={};RELICS.forEach(function(r){RELIC_BY[r.id]=r});
 var RCOL={green:'#3fbf6a',blue:'#3a8de0',purple:'#9b59e6'};
+var ABOOST={Beast:[3,'all'],King:[6,'all'],Cheerful:[5,'holy'],Happy:[7,'holy'],Light:[8,'holy'],Holy:[9,'holy'],Angelic:[10,'holy'],Grumpy:[5,'unholy'],Annoyed:[7,'unholy'],Dark:[8,'unholy'],Unholy:[9,'unholy'],Devilish:[10,'unholy']},BOOSTK={all:['run','climb','swim','fly'],holy:['fly','swim'],unholy:['run','climb']},BOOSTN={all:'All',holy:'Fly + Swim',unholy:'Run + Climb'};
+/* alignment boost: extra stat like an item, never added to rec.stats */
+function alignBoost(r){var o={run:0,climb:0,swim:0,fly:0},b=ABOOST[alignName(r)];if(!b)return o;BOOSTK[b[1]].forEach(function(k){o[k]=(r.stats[k]||0)*b[0]/100});return o}
+function boostTxt(r){var b=ABOOST[alignName(r)];return b?'('+b[0]+'% '+BOOSTN[b[1]]+' Boost)':''}
+function boostShow(x){return x<.4?0:Math.max(.5,Math.round(x*2)/2)}
 function alignName(r){return Math.abs(r.align)<15&&r.nst>0?(r.nst>=2?'King':'Beast'):alignLabel(r.align)}
 function alignLabel(a){return a>=80?'Angelic':a>=60?'Holy':a>=40?'Light':a>=25?'Happy':a>=15?'Cheerful':a>-15?'Neutral':a>-25?'Grumpy':a>-40?'Annoyed':a>-60?'Dark':a>-80?'Unholy':'Devilish'}
 /* how strong the skin change is (0..1 scale of the old formula): slight at 15-25, full 'happy' at 40, held through 'light', a touch more for holy, a bit more for angelic */
@@ -1202,13 +1205,13 @@ function createMonster(rec){
       hornG.visible=hornS>.02;hornG.scale.setScalar(Math.max(.001,hornS));
       nhS=lerp(nhS,rec.nst>=1?1:0,Math.min(1,dt*3));nkS=lerp(nkS,rec.nst>=2?1:0,Math.min(1,dt*3));
       topParts.forEach(function(o){o.visible=nhS<.5});beastG.visible=nhS>.02;beastG.scale.setScalar(Math.max(.001,nhS));kingG.visible=nkS>.02;kingG.scale.setScalar(Math.max(.001,nkS));
-      var al=ss(Math.abs(shown),80,92),holy=shown>0;
+      var isKing=rec.nst>=2&&Math.abs(shown)<15,al=Math.max(ss(Math.abs(shown),80,92),isKing?nkS:0),holy=shown>0;
       if(Math.abs(shown)>=40&&Math.random()<dt*(1.6+Math.abs(shown)/40)){var pa=Math.random()*6.283,pr=.9+Math.random()*.7;spawn(root.position.clone().add(new V3(Math.cos(pa)*pr,.4+Math.random()*1.5,Math.sin(pa)*pr)),shown>0?(shown>=60?0xffe9a0:0xfff6c8):(shown<=-60?0xff5a2a:0x7a3aa8),{vy:.5,spread:.05,g:-.15,life:1.6,size:.9})}
       auraS=lerp(auraS,al,Math.min(1,dt*2));
-      var ac=holy?0xffe27a:0xff4a1a;mats.aura.color.setHex(ac);mats.ray.color.setHex(holy?0xfff2a8:0xff6a1a);
+      var ac=isKing?0x9a6a3a:holy?0xffe27a:0xff4a1a;mats.aura.color.setHex(ac);mats.ray.color.setHex(isKing?0xc89a5a:holy?0xfff2a8:0xff6a1a);
       aura.visible=auraS>.02;rays.visible=auraS>.02;
       var pulse=.85+Math.sin(t*2.6)*.15;mats.aura.opacity=auraS*.2*pulse;mats.ray.opacity=auraS*.3*pulse;
-      aura.scale.set(1.6+Math.sin(t*2)*.05,1.95,1.6+Math.sin(t*2)*.05);rays.rotation.y=t*(holy?.5:-.8);
+      aura.scale.set(1.6+Math.sin(t*2)*.05,1.95,1.6+Math.sin(t*2)*.05);rays.rotation.y=t*(isKing?.35:holy?.5:-.8);
       api.aura.level=auraS;api.aura.col=ac;
       spT-=dt;
       if(spT<=0){
@@ -1313,7 +1316,7 @@ function renderPanel(){
   var m=curRec();if(!m)return;
   $('mname').textContent=m.name;
   $('mtag').textContent=alignName(m)+' monster · hatched from a '+m.born+' egg';
-  $('aval').textContent=(m.align>0?'+':'')+fmt(m.align)+' · '+alignName(m);
+  var bt=boostTxt(m);$('aval').innerHTML=(bt?'<span class="aboost">'+bt+'</span>':'')+'<span></span>';$('aval').lastChild.textContent=(m.align>0?'+':'')+fmt(m.align)+' · '+alignName(m);
   $('amark').style.left=((clamp(m.align,-100,100)+100)/200*100)+'%';
   var mx=0;STATS.forEach(function(s){mx=Math.max(mx,m.stats[s[0]])});var cap=Math.max(10,Math.ceil(mx*1.2/5)*5);
   var ul=$('stats');if(!ul.children.length){
@@ -1323,7 +1326,7 @@ function renderPanel(){
   if(!$('love-row')){var lr=document.createElement('li');lr.id='love-row';lr.innerHTML='<span>'+heartIcon(2)+'Love</span><div class="bar"><i></i></div><output></output><span></span>';ul.appendChild(lr)}
   var lv=m.love||0,lrow=$('love-row');var lbar=lrow.querySelector('.bar'),li2=lrow.querySelector('i');lbar.style.position='relative';lbar.style.background='linear-gradient(90deg,#fff 49%,#1d2b2a 49%,#1d2b2a 51%,#fff 51%)';li2.style.cssText='position:absolute;top:0;bottom:0;'+(lv>=0?'left:50%;width:'+(lv/2)+'%;background:#ff6f9c':'right:50%;width:'+(-lv/2)+'%;background:#8a4fd8');lrow.querySelector('output').textContent=Math.round(lv);lrow.children[0].innerHTML=(lv<0?brokenIcon(2):heartIcon(2))+(lv<0?'Hate':'Love');
   $('lovenote').textContent='Dash cooldown '+dashCdFor(m).toFixed(1)+'s (every 10 love: -5%, down to 3.0s at 100. Every 10 hate: +5%, up to 9.0s at -100). '+(lv<=-50?' Your monster hates you. A purple aura surrounds it. Feed it fruit to win it back.':lv<=-40?' Your monster is upset: a broken heart floats above its head.':lv>=80?' A big heart floats above its head and hearts float around it!':lv>=50?' Hearts float around your monster!':lv>=40?' A small heart floats above its head. Hearts around it start at 50 love.':' A heart appears above its head at 40 love. Losing races lowers love: -1 per lost race, -2 more when you lose the whole world.');
-  STATS.forEach(function(s,i){var li=ul.children[i],v=m.stats[s[0]];li.querySelector('i').style.width=clamp(v/cap*100,3,100)+'%';li.querySelector('output').textContent=fmt(v)});
+  STATS.forEach(function(s,i){var li=ul.children[i],v=m.stats[s[0]];li.querySelector('i').style.width=clamp(v/cap*100,3,100)+'%';var ab=alignBoost(m)[s[0]],o=li.querySelector('output');o.textContent=fmt(v);if(ab>0){var gb=document.createElement('b');gb.className='sboost';gb.textContent=' +'+fmt(boostShow(ab));o.appendChild(gb)}});
   renderLooks(m);renderEggs();renderDNA();renderBasket();
 }
 /* ---------- Soul Link: unlocked Souls + equipment ---------- */
@@ -1599,13 +1602,14 @@ function openCodex(){
   FRUITS.forEach(function(f){h+='<li><i class="ic">'+fruitIcon(f,3)+'</i><span><b>'+f.n+'</b> <em>tier '+f.tier+' · '+f.price+' coins</em><br>+'+f.love+' love</span></li>'});
   h+='<li><i class="ic">'+fruitIcon(STAFF,3)+'</i><span><b>Monkey King Staff</b> <em>legendary</em><br>Noob Island boss, when you finish 1st. +5 Run. No love.</span></li><li><i class="ic">'+fruitIcon(DBALL,3)+'</i><span><b>Dragon Ball</b> <em>legendary</em><br>Namek boss, when you finish 1st. +5 to run, climb, swim and fly. No love.</span></li><li><i class="ic">'+fruitIcon(MOONST,3)+'</i><span><b>Moonstone</b> <em>legendary</em><br>Moon boss, when you finish 1st. +10 Fly. No love.</span></li></ul>';
   h+='<h3 class="cdh">Love and hate</h3><ul class="cdl"><li><i class="ic">'+brokenIcon(3)+'</i><span>Love goes from -100 to 100. Every 10 hate makes the dash cooldown 5% longer. Slapping your monster costs 5 love. A lost race costs 1 love and losing the whole world costs 2 more. Nothing else lowers it. At -40 a purple broken heart floats above your monster, at -50 a purple aura surrounds it.</span></li><li><i class="ic">'+heartIcon(3)+'</i><span>A small see-through heart floats above the head from 40 love, and a bigger one from 80. Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.</span></li></ul>';
-  h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
+  h+='<h3 class="cdh">Eggs</h3><ul class="cdl"><li><i style="background:#fff0cf"></i><span><b>Basic egg</b><br>Hatches a neutral monster. Feeding it pushes alignment toward Neutral.</span></li><li><i style="background:#ffe27a"></i><span><b>Light egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a positive monster. Feeding it pushes alignment toward Light.</span></li><li><i style="background:#7a49a8"></i><span><b>Dark egg</b> <em>boss drop · shop 100 coins</em><br>Hatches a negative monster. Feeding it pushes alignment toward Dark.</span></li></ul>';
+  h+='<h3 class="cdh">Alignment</h3><ul class="cdl"><li><i style="background:#ffe27a"></i><span><b>Holy side</b><br>Cheerful 15, Happy 25, Light 40, Holy 60 (halo), Angelic 80 (golden aura). Boosts Fly + Swim by 5%, 7%, 8%, 9%, 10%.</span></li><li><i style="background:#7a49a8"></i><span><b>Unholy side</b><br>Grumpy -15, Annoyed -25, Dark -40, Unholy -60 (horns), Devilish -80 (red aura). Boosts Run + Climb by 5%, 7%, 8%, 9%, 10%.</span></li><li><i style="background:#8e5530"></i><span><b>Beast and King</b><br>Keep a monster at 0 and feed it basic eggs. After 4 it becomes a Beast (monkey hair, 3% All Boost), after 4 more a King (golden circlet, brown aura, 6% All Boost). Shown while alignment stays between -15 and 15.</span></li></ul><p class="note">Each egg moves alignment a little, and it gets harder near the ends. Boosts show in green next to your stats and count in races, but never change the stat itself.</p>';
   h+='<h3 class="cdh">Animal DNA <small>(race rewards)</small></h3><ul class="cdl">';
   Object.keys(ANIMALS).forEach(function(k){var A=ANIMALS[k];h+='<li><i class="ic">'+dnaIcon(k,3)+'</i><span><b>'+A.n+' DNA</b><br>'+(A.rare?'Dropped by every boss win. +1 stamina = +1 second of nitro (stamina max 8 = 10 seconds).':'Raises '+Object.keys(A.s).map(function(x){return STATN[x]}).join(' + ')+'. Light +1, Medium +2, Heavy +3.')+'</span></li>'});
   h+='</ul><h3 class="cdh">Animal Souls <small>(Soul Link: every 10 points = 1 Soul, max 5)</small></h3><ul class="cdl">';
   SOUL_ORDER.forEach(function(id){var S=SOULS[id];h+='<li><i style="background:'+S.col+'"></i><span><b>'+S.n+' Soul</b> <em>'+S.tier+'</em><br>Needs '+soulReq(id)+' at '+(S.step||10)+(S.req.length>1?' each':'')+' per Soul, up to 5.</span></li>'});
   h+='</ul>';
-  box.innerHTML=h;openModal('Item codex',box,[{l:'Close',go:1}],true);
+  box.innerHTML=h;openModal('Codex',box,[{l:'Close',go:1}],true);
 }
 $('codexbtn').addEventListener('click',openCodex);
 
@@ -2483,7 +2487,7 @@ function dashCdFor(rec){var lv=clamp(rec.love||0,-100,100);return lv>=0?6*(1-.05
 function startRace(node){
   if(R||busy)return;
   var rec=curRec(),isBoss=node.t==='boss',diff=isBoss&&$('diff')?$('diff').value:'normal',D=DIFFS[diff];
-  var terr=makeTerrain(node,isBoss),fx=relicFx(),st=rec.stats,avg=(st.run+st.climb+st.swim+st.fly)/4;
+  var terr=makeTerrain(node,isBoss),fx=relicFx(),abo=alignBoost(rec),st=rec.stats;Object.keys(abo).forEach(function(k){fx.b[k]+=abo[k]});var avg=(st.run+st.climb+st.swim+st.fly)/4;
   var WR=state.run.world||1,center=(isBoss?D.m:.84+.04*node.r)*(WR===3?1.22:WR===2?1.1:1);
   busy=true;setButtons();
   R={world:WR,node:node,diff:diff,isBoss:isBoss,terr:terr,total:terr.length*SECLEN,fx:fx,racers:[],state:'intro',t:0,ct:3.2,rec:rec,avg:avg,pFin:false,endT:0,bean:5,lastT:'',bigT:0,sweatT:0,hudT:0,az:0,el:.1,zoom:1,dashCd:dashCdFor(rec),fov:34,camX:5,camY:1.5,trailT:0,saved:{fog:[scene.fog.near,scene.fog.far,scene.fog.color.clone()],bg:scene.background.clone(),sun:[sc.left,sc.right,sc.top,sc.bottom]}};
@@ -2836,7 +2840,7 @@ function start(d){
   if(!state.soulSeen&&state.monsters.some(function(m){return soulTotals(m).total>0})){pulseSoul();setTimeout(function(){toast('New: Soul Link! Open it to dress your monster with the Souls it has unlocked.')},1400)}
   requestAnimationFrame(frame);
 }
-window.__cng={get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished,rewardsFor:rewardsFor,bossCostumes:bossCostumes,fullSet:fullSet};
+window.__cng={renderPanel:renderPanel,alignBoost:alignBoost,get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished,rewardsFor:rewardsFor,bossCostumes:bossCostumes,fullSet:fullSet};
 if(hot&&hot.ready)hot.ready(function(d){start(d)});else start(null);
 })();
 </script>
