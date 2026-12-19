@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Chaos New Garden</title>
+<title>Monster Garden</title>
 <meta name="claude:search" content="A cute low-poly 3D monster garden with a pixel-art world map. Hatch eggs from a limited inventory, feed them to push monsters toward a holy aura or a devilish look, evolve them with animal DNA that changes their body and stats, then pick paths on a Slay the Spire style map and race NPCs. Fantasy jungle island, chill mood, in the spirit of virtual pet garden and roguelike map games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,10 +35,10 @@ button:disabled{cursor:default;opacity:.5}
 #nothree{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--cream);z-index:50}
 .brand{position:absolute;top:12px;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:6}
 .brand h1{margin:0;font-family:var(--font-px);font-weight:400;font-size:clamp(13px,2.2vw,22px);line-height:1.3;color:var(--cream);letter-spacing:.04em;text-shadow:3px 3px 0 var(--leaf-deep),-1px -1px 0 var(--leaf-deep),1px -1px 0 var(--leaf-deep),-1px 1px 0 var(--leaf-deep)}
-.nav{position:absolute;top:50px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:6;align-items:center}
-.nav button{padding:6px 12px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--font-px);font-size:9px;line-height:1.4}
+.nav{position:absolute;top:50px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:6;align-items:stretch}
+.nav button{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:6px 12px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--font-px);font-size:9px;line-height:1.4}
 .nav button[aria-pressed="true"]{background:var(--gold)}
-.nav .pill{padding:6px 10px;background:var(--ink);color:var(--gold);border:3px solid var(--cream);font-family:var(--font-px);font-size:9px;line-height:1.4}
+.nav .pill{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-width:max-content;padding:6px 10px;background:var(--ink);color:var(--gold);border:3px solid var(--cream);font-family:var(--font-px);font-size:9px;line-height:1.4}
 .panel{position:absolute;top:96px;bottom:20px;width:292px;overflow:auto;background:var(--cream);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:14px;z-index:2}
 .left{left:18px}.right{right:18px}
 .panel h2{margin:0 0 10px;font-family:var(--font-px);font-weight:400;font-size:10px;line-height:1.5;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -79,10 +79,12 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
 .meter{position:relative;height:14px;border:3px solid var(--ink);background:linear-gradient(90deg,#7a1a1a 0%,#2b1840 12%,#6b4fa0 28%,#fff4d6 50%,#ffe27a 72%,#fff6c8 88%,#ffc83d 100%)}
 .meter i{position:absolute;top:-8px;width:0;height:0;margin-left:-7px;border:7px solid transparent;border-top:9px solid var(--ink);border-bottom:0;transition:left .2s}
 #stats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-#stats li{display:grid;grid-template-columns:60px 1fr 62px 26px;align-items:center;gap:7px;font-size:13px}
-.bar{height:12px;border:2px solid var(--ink);background:#fff;overflow:hidden}
+#stats li{display:grid;grid-template-columns:66px 1fr 30px 32px auto;align-items:center;gap:5px;font-size:11px}
+#stats li>span:first-child{white-space:nowrap;font-weight:700;font-size:11px}
+#stats .sboost{text-align:left;font-size:12px;font-variant-numeric:tabular-nums}
+.bar{height:15px;border:2px solid var(--ink);background:#fff;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 .bar i{display:block;height:100%;transition:width .25s}
-#stats output{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+#stats output{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:12px}
 .plus{width:26px;height:26px;border:2px solid var(--ink);background:#fff;font-weight:800;line-height:1;padding:0}
 .plus:hover:not(:disabled){background:var(--gold)}
 .feed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -102,6 +104,9 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
 .snd.codexb{top:52px}
 #topbar{position:fixed;top:12px;right:18px;z-index:40;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #topbar .snd{position:static}
+.trow{display:flex;gap:8px;align-items:center}.langb{display:flex;align-items:center;justify-content:center;padding:5px 8px}.langb svg{display:block}
+.langpick p{margin:0 0 14px;font-weight:700}.langbtns{display:flex;gap:14px;flex-wrap:wrap}.langbtns button{flex:1;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 10px;background:var(--cream);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-size:16px;cursor:pointer}.langbtns button:hover,.langbtns button.on{background:#ffe27a}.langbtns svg{border:2px solid var(--ink)}
+html[lang=de] #hearts::before{content:'Wettkämpfe';font-family:var(--font-px);font-size:9px;margin-right:8px;color:var(--ink);letter-spacing:0;vertical-align:middle}
 .tpill{display:none;padding:6px 10px;background:var(--ink);color:var(--gold);border:3px solid var(--cream);font-family:var(--font-px);font-size:9px;line-height:1.4}
 #app.racemode #topbar{display:none}
 #soul{position:fixed;z-index:25;left:12px;top:78px;width:360px;max-height:calc(100vh - 96px);overflow:auto;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 12px}
@@ -289,7 +294,7 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <canvas id="c" aria-label="3D garden with your monster. Drag to rotate."></canvas>
     <div id="flash"></div>
     <div id="hint">Drag to rotate · Scroll to zoom · Click your monster</div>
-    <div class="brand"><h1>CHAOS NEW GARDEN</h1></div>
+    <div class="brand"><h1>MONSTER GARDEN</h1></div>
     <nav class="nav" aria-label="Screens">
       <button id="nav-garden" type="button" aria-pressed="true">Garden</button>
       <button id="nav-map" type="button" aria-pressed="false">World map</button>
@@ -366,12 +371,12 @@ details.tester button{margin:6px 6px 0 0;padding:5px 8px;border:2px solid var(--
     <h3>Evolve with DNA</h3>
     <ul id="dna"></ul>
     <p class="note" id="dnanote" hidden></p>
-    <h3>Soul Link</h3>
+    <h3 data-de="Tier Seelenverbindungen">Soul Link</h3>
     <ul id="looks"></ul>
     <p class="note" id="soulsum"></p>
     <button type="button" id="open-soul" class="soulopen">Open Soul Link</button>
   </aside>
-  <div id="topbar"><span class="tpill" id="coins2">0 coins</span><button class="snd" id="snd" type="button">Options</button><button class="snd codexb" id="codexbtn" type="button">Codex</button></div>
+  <div id="topbar"><span class="tpill" id="coins2">0 coins</span><div class="trow"><button class="snd langb" id="langbtn" type="button" aria-label="Language" title="Language"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13M2.6 4.6h10.8M2.6 11.4h10.8"/></svg></button><button class="snd" id="snd" type="button">Options</button></div><button class="snd codexb" id="codexbtn" type="button">Codex</button></div>
   <div id="soul" hidden role="dialog" aria-label="Soul Link">
     <div class="shead"><b>SOUL LINK</b><span id="sname"></span><button type="button" id="soul-close" aria-label="Close">Close</button></div>
     <p class="ssum" id="ssum"></p>
@@ -484,6 +489,49 @@ var PED=.14;
     var head=mesh(new THREE.IcosahedronGeometry(.09,0),std(fcols[f%4]),null,[fx,.33,fz],false);world.add(stem,head);
   }
 })();
+
+/* ---------- jukebox: click it to change the garden song ---------- */
+var juke=new THREE.Group(),jukeLights=[],jukeNotes=[],jukeB=0,jukeNT=0;
+(function(){
+  var red=std(0xe0506e),wood=std(0xb5713f),gold=std(0xf0b428,{metalness:.3,roughness:.45}),dark=std(0x2a2030);
+  var body=mesh(new THREE.BoxGeometry(1.05,1.05,.62),red,null,[0,.6,0]);juke.add(body);
+  var base=mesh(new THREE.BoxGeometry(1.2,.16,.72),wood,null,[0,.08,0]);juke.add(base);
+  var arch=mesh(new THREE.CylinderGeometry(.525,.525,.62,18,1,false,-Math.PI/2,Math.PI),red,null,[0,1.12,0]);arch.rotation.x=Math.PI/2;arch.rotation.z=0;juke.add(arch);
+  var glass=mesh(new THREE.CylinderGeometry(.38,.38,.05,18,1,false,-Math.PI/2,Math.PI),std(0xfff3c4,{emissive:0xffd86a,emissiveIntensity:.6}),null,[0,1.12,.31],false);glass.rotation.x=Math.PI/2;juke.add(glass);
+  [0xff6f9c,0xffd24a,0x6fe0a0,0x6fb8ff].forEach(function(col,i){var m=std(col,{emissive:col,emissiveIntensity:.7});var tr=mesh(new THREE.TorusGeometry(.43+i*0,.035,5,18,Math.PI),m,null,[0,1.12,.3-i*.001],false);tr.scale.setScalar(1-i*.12);juke.add(tr);jukeLights.push(m)});
+  var spk=mesh(new THREE.CylinderGeometry(.28,.28,.06,16),dark,null,[0,.6,.32],false);spk.rotation.x=Math.PI/2;juke.add(spk);
+  for(var r=1;r<=2;r++){var gr=mesh(new THREE.TorusGeometry(r*.09,.015,4,16),gold,null,[0,.6,.36],false);juke.add(gr)}
+  juke.add(mesh(new THREE.BoxGeometry(1.08,.06,.66),gold,null,[0,1.1,0],false));
+  juke.add(mesh(new THREE.BoxGeometry(.5,.05,.04),dark,null,[0,.95,.32],false));
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(p){juke.add(mesh(G.sph,gold,[.07,.07,.07],[p[0]*.52,.02,p[1]*.3],false))});
+  var star=mesh(new THREE.OctahedronGeometry(.1,0),gold,null,[0,1.72,0],false);juke.add(star);juke.userData.star=star;
+  juke.position.set(-3.3,0,-1.3);juke.rotation.y=1.0;
+  juke.traverse(function(o){if(o.isMesh)o.castShadow=true});world.add(juke);
+  var nm=std(0x2a2030),noteCols=[0xff6f9c,0x6fb8ff,0xffd24a,0x6fe0a0];
+  for(var i=0;i<7;i++){var g=new THREE.Group(),mat=new THREE.MeshBasicMaterial({color:noteCols[i%4],transparent:true,opacity:0,depthWrite:false});
+    var hd=new THREE.Mesh(G.sph,mat);hd.scale.set(.09,.07,.07);g.add(hd);var stm=new THREE.Mesh(G.cyl,mat);stm.scale.set(.015,.26,.015);stm.position.set(.075,.13,0);g.add(stm);
+    if(i%2){var fl=new THREE.Mesh(G.cyl,mat);fl.scale.set(.015,.12,.015);fl.rotation.z=-1;fl.position.set(.12,.24,0);g.add(fl)}
+    g.visible=false;world.add(g);jukeNotes.push({g:g,m:mat,t:9})}
+})();
+function stepJuke(dt,t){
+  if(!juke.visible)return;
+  jukeB=Math.max(0,jukeB-dt*2.5);var bp=Math.sin(t*(AU.ctx&&AU.track==='garden'?TRACKS.garden.bpm/60*Math.PI:2))*.025;
+  juke.scale.set(1.25*(1+jukeB*.15-bp*.5),1.25*(1+bp+jukeB*.25),1.25*(1+jukeB*.15-bp*.5));
+  jukeLights.forEach(function(m,i){m.emissiveIntensity=.45+.45*Math.max(0,Math.sin(t*3.2+i*1.3))});
+  juke.userData.star.rotation.y=t*1.5;
+  jukeNT-=dt;var on=opts().music>0;
+  if(jukeNT<=0){jukeNT=on?.55+Math.random()*.4:2;var n=jukeNotes.find(function(q){return q.t>=1.8});
+    if(n){n.t=0;n.x=(Math.random()-.5)*.5;n.dz=(Math.random()-.5)*.4;n.g.visible=true}}
+  jukeNotes.forEach(function(n){if(n.t>=1.8){n.g.visible=false;return}n.t+=dt;var k=n.t/1.8;
+    var p=new V3(n.x+Math.sin(n.t*4)*.18,1.75+k*1.5,.1+n.dz);p.applyMatrix4(juke.matrix);n.g.position.copy(p);
+    n.g.rotation.y=camera.rotation.y;n.g.rotation.z=Math.sin(n.t*5)*.3;n.m.opacity=Math.min(1,k*5)*(1-k);n.g.scale.setScalar(.8+k*.5)});
+}
+function nextSong(){
+  state.opts.song=((state.opts.song||0)+1)%GSONGS.length;var sg=pickSong(state.opts.song);save();jukeB=1;
+  burst(juke.localToWorld(new V3(0,1.4,.3)),[0xff6f9c,0xffd24a,0x6fb8ff,0x6fe0a0],22,2.4,{g:1.5,life:1,size:1.1});
+  jukeNotes.forEach(function(n){if(n.t>=1.8&&Math.random()<.6){n.t=Math.random()*.2;n.x=(Math.random()-.5)*.9;n.dz=(Math.random()-.5)*.6;n.g.visible=true}});
+  toast('♪ Now playing: '+sg.name+(opts().music<=0?' (music is off in Options)':''));
+}
 var water=new THREE.Mesh(new THREE.PlaneGeometry(90,90,44,44),std(0x2c9fba,{roughness:.3,transparent:true,opacity:.93}));
 water.rotation.x=-Math.PI/2;water.position.y=-1.35;scene.add(water);
 var wpos=water.geometry.attributes.position,wbase=new Float32Array(wpos.array);
@@ -717,7 +765,7 @@ function armMul(X,wx,wz,hm){X.arms.forEach(function(a){a.seg.scale.set(a.bs.x*wx
    Every animal has Soul parts for Ears, Face, Arms, Chest and Feet (+ Wings for winged animals).
    Looks come ONLY from what the monster has equipped (rec.equip). Unlocked Soul counts live in rec.souls. */
 var SLOTS=['ears','face','arms','chest','feet','wings'];
-var SLOTN={ears:'Ears',face:'Face',arms:'Arms',chest:'Chest',feet:'Feet',wings:'Wings'};
+var SLOTN={ears:'Ears',face:'Face',arms:'Arms',chest:'Chest\u200b',feet:'Feet',wings:'Wings'};
 var CAPG={};
 function capGeo(th){var k=th.toFixed(2);if(!CAPG[k]){CAPG[k]=new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,th).rotateX(Math.PI/2);SHARED.add(CAPG[k])}return CAPG[k]}
 function chestCap(X,col,th,tilt,s,sx){var m=X.mk(capGeo(th),X.fm(col),[X.bx*(s||1.035)*(sx||1),X.by*(s||1.035),X.bz*(s||1.035)],false);m.position.set(0,.52,0);m.rotation.x=tilt||0;X.fgBody.add(m);return m}
@@ -1100,9 +1148,21 @@ function createMonster(rec){
   }
   rebuildFeatures(true);applyLook(rec.align);
 
-  var heartT=2,em=null,EMD={yawn:3,scratch:2.2,cloud:4.2,spin:.9,dance:2.4,cheer:1.5,sleepy:2.4,shy:1.9,flex:1.8,laugh:1.5,backflip:.95};
+  var heartT=2,em=null,EMD={staff:4.4,afloat:4,praise:4,stepdance:3.2,evillaugh:3,laser:4.4,fire:4.6,yawn:3,scratch:2.2,cloud:4.2,spin:.9,dance:2.4,cheer:1.5,sleepy:2.4,shy:1.9,flex:1.8,laugh:1.5,backflip:.95};
   var flY=0,yawnM=mesh(G.sph,mats.dark,[.075,.03,.03],null,false);yawnM.visible=false;place(yawnM,0,L.my-.02,.01);
   var cloudG=new THREE.Group();cloudG.visible=false;root.add(cloudG);
+  var addM=function(col){return M(new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}))};
+  var rayH=hy+b+.5,rayM=addM(0xfff0a0),rayG=new THREE.Mesh(new THREE.CylinderGeometry(.35,1.05,rayH,18,1,true),rayM);rayG.position.y=rayH/2;rayG.visible=false;root.add(rayG);
+  var lzM=addM(0xff3a3a),lzM2=addM(0xff7a7a),laserG=new THREE.Group(),LZ=4;laserG.position.set(0,L.ey*b,c*.9);laserG.rotation.x=-.72;laserG.visible=false;head.add(laserG);
+  laserG.add(new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,LZ,10,1,true).translate(0,-LZ/2,0),lzM));laserG.add(new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,LZ,8,1,true).translate(0,-LZ/2,0),lzM2));
+  var lzEnd=new THREE.Object3D();lzEnd.position.y=-LZ;laserG.add(lzEnd);
+  var fireG=new THREE.Group();fireG.visible=false;root.add(fireG);
+  [[0xff3a10,.16,.34,0],[0xff9a1a,.11,.26,.02],[0xffe27a,.06,.16,.04]].forEach(function(f){var fm=new THREE.Mesh(G.cone4,M(new THREE.MeshBasicMaterial({color:f[0],transparent:true,opacity:.92,depthWrite:false})));fm.scale.set(f[1],f[2],f[1]);fm.position.set(0,f[2]*.5,f[3]);fireG.add(fm)});
+  var staffG=new THREE.Group();staffG.visible=false;root.add(staffG);
+  (function(){var red=M(new THREE.MeshStandardMaterial({color:0xc8202a,flatShading:true})),gd=M(new THREE.MeshStandardMaterial({color:0xf0b428,metalness:.3,roughness:.45,flatShading:true}));
+    var rod=new THREE.Mesh(G.cyl,red);rod.scale.set(.055,2.5,.055);rod.rotation.z=Math.PI/2;staffG.add(rod);
+    [-1,1].forEach(function(sd){var cp=new THREE.Mesh(G.cyl,gd);cp.scale.set(.06,.2,.06);cp.rotation.z=Math.PI/2;cp.position.x=sd*1.16;staffG.add(cp)})})();
+  var tmpV=new V3();
   [[0,0,0,.42],[.38,.02,.05,.3],[-.38,.02,.05,.3],[.18,.12,-.25,.3],[-.2,.1,-.22,.28],[0,.06,.32,.3],[.3,-.02,-.3,.24],[-.32,-.03,.28,.24]].forEach(function(p,i){var cp=mesh(G.ico2,M(new THREE.MeshStandardMaterial({color:i%3?0xfffbea:0xfff0b0,emissive:0xffe9a0,emissiveIntensity:.35,flatShading:true})),[p[3],p[3]*.55,p[3]],[p[0],p[1],p[2]],false);cloudG.add(cp)});
   var blinkT=2+Math.random()*3,blinkP=-1,hopV=0,hopH=0,sq=0,munchT=0,haloS=0,hornS=0,spT=0,wave=0,fireT=0,auraS=0;
   var lookS=new THREE.Vector2(),tmpV=new V3();
@@ -1161,6 +1221,52 @@ function createMonster(rec){
           mouthHolder.visible=op<.25;yawnM.visible=op>=.25;yawnM.scale.set(.07+.02*op,.03+.085*op,.03);
           var ra=arms[1];if(ra){ra.g.rotation.z=.32+(1.75-.32)*scr+Math.sin(u*24)*.15*scr;ra.g.rotation.x=(1.25+Math.sin(u*24)*.12)*scr}
           if(op>.9&&Math.random()<dt*3)spawn(head.localToWorld(new V3(0,L.my-.1,c+.1)),0xffffff,{vy:.6,spread:.1,g:-.3,life:.9,size:1.1});
+        }else if(em.n==='staff'){
+          var so=clamp(u/.35,0,1)*clamp((d-u)/.35,0,1);staffG.visible=so>.02;staffG.scale.setScalar(Math.max(.01,so));
+          arms.forEach(function(r,i){r.g.rotation.z=(i?1:-1)*(.32+1.0*so);r.g.rotation.x=1.15*so});
+          if(u<1.6){staffG.position.set(0,.62,1.05);staffG.rotation.set(0,0,u*14)}
+          else if(u<3.1){if(!em.h){em.h=1;api.hop()}var su=(u-1.6)/1.5;root.rotation.y=su*Math.PI*2;staffG.position.set(0,head.position.y+headTop+.3+.15*Math.sin(su*Math.PI),0);staffG.rotation.set(0,u*16,0);arms.forEach(function(r,i){r.g.rotation.z=(i?1:-1)*(.32+2.3*so);r.g.rotation.x=0})}
+          else{var pu=clamp((u-3.1)/.25,0,1);root.rotation.y=0;staffG.position.set(.95,.95,.35);staffG.rotation.set(0,0,lerp(staffG.rotation.z%(Math.PI*2),Math.PI/2,pu));arms[1].g.rotation.z=.32+1.2*so;arms[0].g.rotation.z=-(.32+.4*so);if(pu>=1&&!em.l){em.l=1;sq=.4;burst(root.position.clone().add(new V3(0,.3,0)),[0xffe27a,0xffffff,0xc8202a],22,2.2,{g:2,life:.8,size:1})}}
+          if(u<3.1&&Math.random()<dt*14){staffG.getWorldPosition(tmpV);spawn(tmpV.clone().add(new V3((Math.random()-.5)*1.4,(Math.random()-.5)*.4,(Math.random()-.5)*.6)),Math.random()<.5?0xffe27a:0xffffff,{vy:.3,spread:.2,g:.5,life:.4,size:.8})}
+        }else if(em.n==='afloat'){
+          var ao=clamp(u/.6,0,1)*clamp((d-u)/.6,0,1);
+          arms.forEach(function(r,i){r.g.rotation.z=(i?1:-1)*(.32+1.35*ao)});eyes.forEach(function(e){e.g.scale.y=lerp(1,.18,ao)});
+          flY=.75*Math.sin(Math.PI*clamp(u/d,0,1));head.rotation.x=-.15*ao;mats.pink.opacity=.45+.4*ao;
+          if(Math.random()<dt*7*ao)spawn(root.position.clone().add(new V3((Math.random()-.5)*1.6,Math.random()*1.6,(Math.random()-.5)*1.2)),Math.random()<.5?0xffffff:0xfff0a0,{vy:.5,spread:.1,g:-.2,life:1.2,size:.9});
+        }else if(em.n==='praise'){
+          var pr=clamp(u/.6,0,1)*clamp((d-u)/.5,0,1),rb=clamp((u-.9)/.5,0,1)*clamp((d-.3-u)/.5,0,1);
+          arms.forEach(function(r,i){r.g.rotation.z=(i?1:-1)*(.32+2.3*pr)});head.rotation.x=-.55*pr;eyes.forEach(function(e){e.g.scale.y=lerp(1,.35,pr)});
+          rayG.visible=rb>.01;rayM.opacity=rb*(.2+Math.sin(u*9)*.04);rayG.rotation.y=u*.6;rayG.scale.set(.8+.2*rb,1,.8+.2*rb);
+          if(rb>.3&&Math.random()<dt*14)spawn(root.position.clone().add(new V3((Math.random()-.5)*1.4,.2+Math.random()*2.2,(Math.random()-.5)*1.4)),0xfff6c8,{vy:-.6,spread:.05,g:.2,life:1,size:1});
+        }else if(em.n==='stepdance'){
+          var st2=Math.floor(u*4),ph2=u*4-st2,sd2=st2%2?1:-1,on=clamp(u/.3,0,1)*clamp((d-u)/.3,0,1);
+          if(st2!==em.h){em.h=st2;hopV=2.6;sq=.25}
+          root.rotation.y=sd2*.45*on;root.rotation.z=-sd2*.12*on;head.rotation.z=sd2*.18*on;
+          arms.forEach(function(r,i){var w=(i?1:-1);r.g.rotation.z=w*(.5+.5*on);r.g.rotation.x=Math.sin(u*Math.PI*4+i*Math.PI)*.9*on});
+          if(ph2<.1&&Math.random()<.5)spawn(root.position.clone().add(new V3(sd2*.3,.05,.2)),0xfff6c8,{vy:.6,spread:.3,g:1.5,life:.5,size:.8});
+        }else if(em.n==='evillaugh'){
+          var el=clamp(u/.4,0,1)*clamp((d-u)/.4,0,1),sh=Math.sin(u*30);
+          arms.forEach(function(r,i){r.g.rotation.z=(i?1:-1)*(.32+.95*el);r.g.rotation.x=1.2*el+sh*.08*el;r.hand.scale.set(r.bh*(1+.25*el),r.bh*(1-.2*el+Math.abs(sh)*.15*el),r.bh*(1+.25*el))});
+          mouthHolder.visible=el<.3;yawnM.visible=el>=.3;yawnM.scale.set(.09+.02*el,.04+.07*el*(.7+.3*Math.abs(sh)),.03);
+          eyes.forEach(function(e){e.g.scale.y=lerp(1,.45,el)});head.rotation.x=-.35*el+sh*.04*el;root.rotation.z=sh*.05*el;root.scale.y*=1+sh*.025*el;
+          if(Math.random()<dt*8*el)spawn(loc,Math.random()<.5?0x7a2a9a:0xff4a1a,{vy:1.2,spread:.6,g:1,life:.9,size:1});
+        }else if(em.n==='laser'){
+          var lu=clamp(u/.5,0,1)*clamp((d-u)/.6,0,1),bm=clamp((u-.9)/.2,0,1)*clamp((d-.8-u)/.2,0,1);
+          flY=.7*lu;head.rotation.y=bm>0?(.5-clamp((u-.9)/2.4,0,1)*1.1)*bm:0;head.rotation.x=.12*lu;
+          laserG.visible=bm>.01;lzM.opacity=bm*(.38+Math.random()*.12);lzM2.opacity=bm*.45;laserG.scale.set(1+Math.random()*.15,1,1+Math.random()*.15);
+          eyes.forEach(function(e){e.g.scale.y=lerp(1,.4,lu)});
+          if(bm>.5){lzEnd.getWorldPosition(tmpV);tmpV.y=Math.max(.02,tmpV.y);if(Math.random()<dt*30)spawn(tmpV.clone(),Math.random()<.6?0xff4a2a:0xffe27a,{vy:1.6,spread:.6,g:3,life:.5,size:1})}
+          if(Math.random()<dt*5*lu)spawn(root.position.clone().add(new V3((Math.random()-.5)*.8,-.05,(Math.random()-.5)*.8)),0x7a2a9a,{vy:-.3,spread:.1,g:.3,life:.7,size:.9});
+        }else if(em.n==='fire'){
+          var fo=clamp(u/.5,0,1)*clamp((d-u)/.4,0,1),fz=clamp((u-.7)/.35,0,1)*(u<3.3?1:clamp(1-(u-3.3)/.35,0,1)),blow=clamp((u-2.6)/.3,0,1)*clamp((3.6-u)/.3,0,1);
+          var hA=arms[1];hA.g.rotation.z=.32+.35*fo;hA.g.rotation.x=1.35*fo;
+          hA.hand.getWorldPosition(tmpV);root.worldToLocal(tmpV);fireG.position.copy(tmpV).add(new V3(.12,.25,.55));
+          var fk=1.7*fz;fireG.visible=fz>.02;fireG.scale.set(fk*(1+Math.sin(u*25)*.08),fk*(1+Math.sin(u*31)*.18),fk*(1+Math.sin(u*25)*.08));fireG.rotation.y=u*3;fireG.rotation.z=blow*.5;
+          head.rotation.y=.35*fo;head.rotation.x=.25*fo;eyes.forEach(function(e){e.g.scale.y=lerp(1,.75,fo)});
+          mouthHolder.visible=blow<.3;yawnM.visible=blow>=.3;yawnM.scale.set(.04,.04,.03);
+          if(fz>.3&&Math.random()<dt*10){var fw=fireG.position.clone();root.localToWorld(fw);spawn(fw.add(new V3(0,.3,0)),Math.random()<.5?0xff7a1a:0xffd23a,{vy:1,spread:.15,g:-.5,life:.5,size:.8})}
+          if(blow>.5&&Math.random()<dt*14){var mw=head.localToWorld(new V3(0,L.my*b,c+.1));spawn(mw,0xffffff,{vx:1.2,vy:-.2,spread:.15,g:0,life:.5,size:.7})}
+          if(u>3.3&&u<3.7&&Math.random()<dt*14){var sw=fireG.position.clone();root.localToWorld(sw);spawn(sw.add(new V3(0,.25,0)),0x777777,{vy:.9,spread:.2,g:-.3,life:1.2,size:1.3})}
         }else if(em.n==='scratch'){
           var hp=clamp(u/.3,0,1)*clamp((d-u)/.3,0,1),la=arms[0];
           if(la){la.g.rotation.z=-.32+.18*hp;la.g.rotation.x=(Math.sin(u*22)*.35+.55)*hp}
@@ -1178,7 +1284,7 @@ function createMonster(rec){
           root.rotation.z=Math.sin(u*34)*.05;head.rotation.x=-.3-lookS.y*.1;root.scale.y*=1+Math.sin(u*34)*.03;
           if(Math.random()<dt*9)spawn(loc,0xffe27a,{vy:1.5,spread:.7,g:2,life:.8,size:1})
         }
-        if(u>=d){root.rotation.set(0,0,0);if(em.n==='flex')arms.forEach(function(r){r.hand.scale.setScalar(r.bh)});if(em.n==='shy'||em.n==='yawn'||em.n==='scratch')arms.forEach(function(r){r.g.rotation.x=0});if(em.n==='yawn'){mouthHolder.visible=true;yawnM.visible=false}if(em.n==='cloud'){flY=0;cloudG.visible=false;if(!em.l)sq=.6}em=null}
+        if(u>=d){root.rotation.set(0,0,0);if(em.n==='flex')arms.forEach(function(r){r.hand.scale.setScalar(r.bh)});if(/^(shy|yawn|scratch|stepdance|evillaugh|fire|staff)$/.test(em.n))arms.forEach(function(r){r.g.rotation.x=0});if(em.n==='evillaugh')arms.forEach(function(r){r.hand.scale.setScalar(r.bh)});if(/^(evillaugh|fire)$/.test(em.n)){mouthHolder.visible=true;yawnM.visible=false}if(/^(afloat|laser)$/.test(em.n))flY=0;rayG.visible=false;laserG.visible=false;fireG.visible=false;staffG.visible=false;if(em.n==='yawn'){mouthHolder.visible=true;yawnM.visible=false}if(em.n==='cloud'){flY=0;cloudG.visible=false;if(!em.l)sq=.6}em=null}
       }
       if(sl.on){
         root.rotation.x=sl.rx;root.rotation.z=sl.rz;head.rotation.y+=sl.hy;head.rotation.z=sl.hz;
@@ -1320,13 +1426,13 @@ function renderPanel(){
   $('amark').style.left=((clamp(m.align,-100,100)+100)/200*100)+'%';
   var mx=0;STATS.forEach(function(s){mx=Math.max(mx,m.stats[s[0]])});var cap=Math.max(10,Math.ceil(mx*1.2/5)*5);
   var ul=$('stats');if(!ul.children.length){
-    STATS.forEach(function(s){var li=document.createElement('li');li.innerHTML='<span></span><div class="bar"><i></i></div><output></output><button class="plus cheat-only" type="button"></button>';
+    STATS.forEach(function(s){var li=document.createElement('li');li.innerHTML='<span></span><div class="bar"><i></i></div><output></output><b class="sboost"></b><button class="plus cheat-only" type="button"></button>';
       li.children[0].textContent=s[1];li.querySelector('i').style.background=s[2];var p=li.querySelector('.plus');p.textContent='+';p.dataset.stat=s[0];p.setAttribute('aria-label','Add 1 '+s[1]+' for testing');ul.appendChild(li)});
   }
-  if(!$('love-row')){var lr=document.createElement('li');lr.id='love-row';lr.innerHTML='<span>'+heartIcon(2)+'Love</span><div class="bar"><i></i></div><output></output><span></span>';ul.appendChild(lr)}
+  if(!$('love-row')){var lr=document.createElement('li');lr.id='love-row';lr.innerHTML='<span>'+heartIcon(2)+'Love</span><div class="bar"><i></i></div><output></output><span></span><span></span>';ul.appendChild(lr)}
   var lv=m.love||0,lrow=$('love-row');var lbar=lrow.querySelector('.bar'),li2=lrow.querySelector('i');lbar.style.position='relative';lbar.style.background='linear-gradient(90deg,#fff 49%,#1d2b2a 49%,#1d2b2a 51%,#fff 51%)';li2.style.cssText='position:absolute;top:0;bottom:0;'+(lv>=0?'left:50%;width:'+(lv/2)+'%;background:#ff6f9c':'right:50%;width:'+(-lv/2)+'%;background:#8a4fd8');lrow.querySelector('output').textContent=Math.round(lv);lrow.children[0].innerHTML=(lv<0?brokenIcon(2):heartIcon(2))+(lv<0?'Hate':'Love');
   $('lovenote').textContent='Dash cooldown '+dashCdFor(m).toFixed(1)+'s (every 10 love: -5%, down to 3.0s at 100. Every 10 hate: +5%, up to 9.0s at -100). '+(lv<=-50?' Your monster hates you. A purple aura surrounds it. Feed it fruit to win it back.':lv<=-40?' Your monster is upset: a broken heart floats above its head.':lv>=80?' A big heart floats above its head and hearts float around it!':lv>=50?' Hearts float around your monster!':lv>=40?' A small heart floats above its head. Hearts around it start at 50 love.':' A heart appears above its head at 40 love. Losing races lowers love: -1 per lost race, -2 more when you lose the whole world.');
-  STATS.forEach(function(s,i){var li=ul.children[i],v=m.stats[s[0]];li.querySelector('i').style.width=clamp(v/cap*100,3,100)+'%';var ab=alignBoost(m)[s[0]],o=li.querySelector('output');o.textContent=fmt(v);if(ab>0){var gb=document.createElement('b');gb.className='sboost';gb.textContent=' +'+fmt(boostShow(ab));o.appendChild(gb)}});
+  STATS.forEach(function(s,i){var li=ul.children[i],v=m.stats[s[0]];li.querySelector('i').style.width=clamp(v/cap*100,3,100)+'%';var ab=alignBoost(m)[s[0]];li.querySelector('output').textContent=fmt(v);li.querySelector('.sboost').textContent=ab>0?'+'+fmt(boostShow(ab)):''});
   renderLooks(m);renderEggs();renderDNA();renderBasket();
 }
 /* ---------- Soul Link: unlocked Souls + equipment ---------- */
@@ -1465,9 +1571,9 @@ function kick(t){
   o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
   g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);g.connect(AU.mg);o.start(t);o.stop(t+.2);
 }
-var CH={C:[60,64,67],Am:[57,60,64],F:[57,60,65],G:[59,62,67],Dm:[57,62,65],E:[56,59,64]};
+var CH={C:[60,64,67],Am:[57,60,64],F:[57,60,65],G:[59,62,67],Dm:[57,62,65],E:[56,59,64],Bb:[58,62,65],Em:[55,59,64],D:[57,62,66],Bm:[59,62,66],A:[57,61,64]};
 var TRACKS={
-  garden:{bpm:88,
+  garden:{g:1,st:'stroll',name:'Sunny Stroll',bpm:88,
     mel:[
       [[0,76,1],[1,79,1],[2,84,2],[4,79,1],[5,76,1],[6,79,2]],
       [[0,81,2],[2,79,1],[3,76,1],[4,72,2],[6,76,2]],
@@ -1490,14 +1596,45 @@ var TRACKS={
       [[0,80,1],[1,83,1],[2,88,2],[4,86,1],[5,83,1],[6,80,2]]],
     roots:[45,41,48,43,45,41,43,40],chords:['Am','F','C','G','Am','F','G','E']}
 };
+/* garden songs for the jukebox (TRACKS.garden always points at the chosen one) */
+var GSONGS=[TRACKS.garden,
+ {g:1,st:'breeze',name:'Pond Breeze',bpm:96,
+  mel:[[[0,77,2],[2,81,1],[3,79,1],[4,77,2],[6,72,2]],[[0,74,1],[1,77,1],[2,81,2],[4,79,1],[5,77,1],[6,74,2]],[[0,82,2],[2,81,1],[3,79,1],[4,77,2],[6,74,2]],[[0,76,1],[1,77,1],[2,79,2],[4,72,4]],
+       [[0,77,2],[2,81,1],[3,84,1],[4,86,2],[6,84,2]],[[0,84,1],[1,81,1],[2,76,2],[4,81,1],[5,84,1],[6,81,2]],[[0,82,1],[1,81,1],[2,79,1],[3,77,1],[4,74,2],[6,79,2]],[[0,77,1],[1,76,1],[2,77,2],[4,77,4]]],
+  roots:[41,38,46,48,41,45,46,48],chords:['F','Dm','Bb','C','F','Am','Bb','C']},
+ {g:1,st:'lull',name:'Hammock Nap',bpm:74,
+  mel:[[[0,79,3],[3,78,1],[4,76,2],[6,74,2]],[[0,76,2],[2,79,2],[4,83,4]],[[0,81,3],[3,79,1],[4,76,2],[6,72,2]],[[0,74,2],[2,78,2],[4,81,4]],
+       [[0,83,3],[3,81,1],[4,79,2],[6,74,2]],[[0,76,2],[2,79,1],[3,76,1],[4,71,4]],[[0,72,2],[2,76,2],[4,81,2],[6,78,2]],[[0,79,4],[4,78,4]]],
+  roots:[43,40,48,38,43,40,45,38],chords:['G','Em','C','D','G','Em','Am','D']},
+ {g:1,st:'bounce',name:'Picnic Bounce',bpm:112,
+  mel:[[[0,78,1],[1,81,1],[2,86,1],[3,81,1],[4,78,1],[5,81,1],[6,83,2]],[[0,83,1],[1,81,1],[2,78,1],[3,74,1],[4,78,2],[6,74,2]],[[0,79,1],[1,83,1],[2,86,1],[3,83,1],[4,79,1],[5,83,1],[6,86,2]],[[0,85,2],[2,83,1],[3,81,1],[4,76,4]],
+       [[0,78,1],[1,81,1],[2,86,1],[3,88,1],[4,90,2],[6,86,2]],[[0,88,1],[1,86,1],[2,83,1],[3,86,1],[4,83,2],[6,78,2]],[[0,79,1],[1,78,1],[2,76,1],[3,79,1],[4,83,2],[6,85,2]],[[0,86,2],[2,85,2],[4,81,4]]],
+  roots:[38,47,43,45,38,47,40,45],chords:['D','Bm','G','A','D','Bm','Em','A']}];
+function pickSong(i){i=((i%GSONGS.length)+GSONGS.length)%GSONGS.length;TRACKS.garden=GSONGS[i];if(AU.track==='garden'){AU.step=0;if(AU.ctx)AU.next=AU.ctx.currentTime+.1}return GSONGS[i]}
 function playStep(T,step,t,sd){
   var o=opts();if(o.music<=0)return;
   var bar=Math.floor(step/8)%T.mel.length,st=step%8,ch=CH[T.chords[bar]],root=T.roots[bar];
   T.mel[bar].forEach(function(n){if(n[0]===st){
-    if(T===TRACKS.garden){tone(t,n[1],n[2]*sd*.95,'triangle',.17,{lp:3200,a:.015,r:.15});tone(t,n[1]+12,n[2]*sd*.5,'sine',.04,{a:.005,r:.2})}
+    if(T.st==='breeze'){tone(t,n[1],n[2]*sd*.9,'sine',.2,{a:.02,r:.25});tone(t,n[1]-12,n[2]*sd*.6,'triangle',.05,{lp:2000,a:.02,r:.2})}
+    else if(T.st==='lull'){tone(t,n[1],sd*1.6,'sine',.16,{a:.004,r:.5});tone(t,n[1]+12,sd*.9,'sine',.05,{a:.003,r:.4})}
+    else if(T.st==='bounce'){tone(t,n[1],n[2]*sd*.7,'square',.06,{lp:2400,a:.005,r:.06});tone(t,n[1],n[2]*sd*.8,'triangle',.1,{a:.005,r:.08})}
+    else if(T.g){tone(t,n[1],n[2]*sd*.95,'triangle',.17,{lp:3200,a:.015,r:.15});tone(t,n[1]+12,n[2]*sd*.5,'sine',.04,{a:.005,r:.2})}
     else tone(t,n[1],n[2]*sd*.9,'square',.075,{lp:2600,a:.008,r:.06});
   }});
-  if(T===TRACKS.garden){
+  if(T.st==='breeze'){
+    if(st===0||st===4)tone(t,root,sd*3,'triangle',.22,{a:.01,r:.2});if(st===3||st===7)tone(t,root+7,sd*.9,'triangle',.1,{a:.01,r:.1});
+    if(st===2||st===6)ch.forEach(function(m){tone(t,m+12,sd*.5,'sine',.045,{a:.005,r:.12})});
+    if(st===0)ch.forEach(function(m){tone(t,m,sd*8,'sine',.04,{a:.5,r:.6})});
+    if(st%2===1)noiseHit(t,.04,.02,9000,1);
+  }else if(T.st==='lull'){
+    if(st===0)tone(t,root,sd*7,'triangle',.2,{a:.05,r:.5});if(st===4)tone(t,root+7,sd*3.5,'triangle',.1,{a:.05,r:.4});
+    if(st===0)ch.forEach(function(m){tone(t,m,sd*8,'sine',.05,{a:.6,r:.8})});
+    if(st%2===0)tone(t,ch[(st>>1)%3]+24,sd*.6,'sine',.03,{a:.003,r:.3});
+  }else if(T.st==='bounce'){
+    var bb=[0,12,7,12,0,12,7,12][st];tone(t,root+bb,sd*.6,'triangle',.18,{a:.005,r:.06});
+    if(st===2||st===6)ch.forEach(function(m){tone(t,m+12,sd*.35,'square',.022,{lp:2000,a:.004,r:.04})});
+    if(st===2||st===6)noiseHit(t,.07,.06,3000,1);if(st%2===1)noiseHit(t,.03,.03,9000,1);
+  }else if(T.g){
     if(st===0||st===4)tone(t,root,sd*3.2,'triangle',.24,{a:.01,r:.2});
     if(st===2||st===6)tone(t,root+7,sd*1.6,'triangle',.11,{a:.01,r:.15});
     if(st===0)ch.forEach(function(m){tone(t,m,sd*8,'sine',.055,{a:.35,r:.6})});
@@ -1595,7 +1732,7 @@ function wipeAll(){
 }
 $('snd').addEventListener('click',openOptions);
 function openCodex(){
-  var box=document.createElement('div'),h='';
+  var box=document.createElement('div'),h='';box.setAttribute('data-notr','1');
   h+='<h3 class="cdh">Relics <small>(last for one run)</small></h3><ul class="cdl">';
   ['green','blue','purple'].forEach(function(r){RELICS.filter(function(x){return x.r===r}).forEach(function(R){h+='<li><i class="ic">'+relicIcon(r,3)+'</i><span><b>'+R.n+'</b> <em>'+(r==='green'?'common':r==='blue'?'rare':'epic')+'</em><br>'+R.d+'</span></li>'})});
   h+='</ul><h3 class="cdh">Fruit <small>(shop, feed to raise love)</small></h3><ul class="cdl">';
@@ -1612,6 +1749,7 @@ function openCodex(){
   box.innerHTML=h;openModal('Codex',box,[{l:'Close',go:1}],true);
 }
 $('codexbtn').addEventListener('click',openCodex);
+$('langbtn').addEventListener('click',function(){openLangMenu(false)});
 
 /* ---------- camera and input ---------- */
 var TOUCHY=window.matchMedia&&matchMedia('(pointer:coarse)').matches,cam={az:.35,pol:1.12,dist:TOUCHY?13:18},PTRS={},pinch=null,target=new V3(0,1.25,0),pointer=new THREE.Vector2(),drag=null;
@@ -1644,8 +1782,10 @@ canvas.addEventListener('dblclick',function(){if(R){R.az=0;R.el=.1;R.zoom=1}});
 canvas.addEventListener('wheel',function(e){e.preventDefault();if(R){R.zoom=clamp(R.zoom*Math.exp(e.deltaY*.0012),.45,2.4);return}cam.dist=clamp(cam.dist*Math.exp(e.deltaY*.001),5,28);placeCam()},{passive:false});
 var ray=new THREE.Raycaster(),EMOTES=['hop','wave','spin','dance','cheer','sleepy','shy','flex','laugh','backflip'],lastEmote='';
 function clickMonster(e){
-  if(!cur||busy)return;var r=canvas.getBoundingClientRect();
+  if(R||app.classList.contains('mapmode')||app.classList.contains('shopmode'))return;var r=canvas.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)),camera);
+  if(ray.intersectObject(juke,true).length){nextSong();return}
+  if(!cur||busy)return;
   if(ray.intersectObject(cur.root,true).length){if(cur.emoting())return;var al=cur.rec.align,pool=EMOTES.filter(function(x){return x!==lastEmote});lastEmote=pickOf(pool);cur.emote(lastEmote);blip(al<-30?220:al>30?880:520,.12,'square');
     if(al>30&&lastEmote==='hop')burst(cur.headWorld().add(new V3(0,1,0)),[0xff8fb1,0xffe27a],10,1.6,{g:2,life:1,size:1.1})}
 }
@@ -2813,14 +2953,18 @@ document.addEventListener('click',function(e){
 });
 
 /* ---------- main loop ---------- */
-var clock=new THREE.Clock(),T=0,idleK=6;
+var clock=new THREE.Clock(),T=0,idleK=9,idleI=0,idleKey='';
+/* idle emotes play one after another, every 9 seconds, garden only */
+var IDLESETS={Angelic:['afloat','praise','stepdance','yawn'],Holy:['praise','yawn'],Light:['praise','yawn'],Happy:['praise','yawn'],Cheerful:['yawn'],Devilish:['evillaugh','laser','fire','yawn'],Unholy:['fire','yawn'],Dark:['fire','yawn'],Annoyed:['fire','yawn'],Grumpy:['yawn'],King:['yawn','scratch','cloud','staff'],Beast:['yawn','scratch','cloud'],Neutral:['scratch','yawn']};
 function frame(){
   var dt=Math.min(clock.getDelta(),.05);T+=dt;
   var mapOn=app.classList.contains('mapmode')||app.classList.contains('shopmode');
   if(R){raceFrame(dt);stepParticles(dt);stepHearts(dt);stepBrokens(dt);if(R)renderer.render(scene,camera);requestAnimationFrame(frame);return}
   if(cur)cur.update(T,dt,pointer);
   if(!mapOn)stepPets(dt);
-  if(cur&&!mapOn&&!busy&&!job&&cur.rec.nst>=1&&!cur.emoting()){idleK-=dt;if(idleK<=0){idleK=8+Math.random()*10;cur.emote(pickOf(['yawn','scratch','cloud']))}}
+  if(!mapOn&&!R)stepJuke(dt,T);
+  if(cur&&!mapOn&&!busy&&!job&&!cur.emoting()){var an=alignName(cur.rec),iset=IDLESETS[an]||null;
+    if(iset){var ik=an+'|'+cur.rec.id;if(ik!==idleKey){idleKey=ik;idleI=0;idleK=9}idleK-=dt;if(idleK<=0){idleK=9;cur.emote(iset[idleI%iset.length]);idleI++}}}
   if(cur){var A=cur.aura;auraLight.position.copy(cur.headWorld()).add(new V3(0,0,1.2));auraLight.color.setHex(A.col);auraLight.intensity=A.level*1.6}
   stepJob(dt);stepParticles(dt);stepHearts(dt);stepBrokens(dt);
   if(!mapOn){
@@ -2832,15 +2976,207 @@ function frame(){
   requestAnimationFrame(frame);
 }
 
+/* ---------- language: English / Deutsch ---------- */
+var LANG='en';
+var DE={"Garden": "Garten", "World map": "Welt Karte", "Shop": "Shop", "Soul Link": "Seelenverbindungen", "SOUL LINK": "SEELENVERBINDUNGEN", "Options": "Optionen", "Item codex": "Gegenstands-Kodex", "Close": "Schließen", "Cancel": "Abbrechen", "Okay": "Okay", "Continue": "Weiter", "Escape": "Esc", "CHAOS NEW GARDEN": "CHAOS NEUER GARTEN", "Chaos New Garden": "Chaos Neuer Garten", "Drag to rotate · Scroll to zoom · Click your monster": "Ziehen zum Drehen · Scrollen zum Zoomen · Klick dein Monster an", "Drag: rotate camera · Wheel: zoom · Double-click: reset": "Ziehen: Kamera drehen · Rad: Zoomen · Doppelklick: Zurücksetzen", "3D garden with your monster. Drag to rotate.": "3D-Garten mit deinem Monster. Ziehen zum Drehen.", "The 3D engine could not load. Check your connection and reload the page.": "Die 3D-Engine konnte nicht geladen werden. Prüfe deine Verbindung und lade die Seite neu.", "NITRO · hold": "NITRO · halten", "DASH · press": "DASH · drücken", "NITRO": "NITRO", "DASH": "DASH", "hold": "halten", "tap": "tippen", "Screens": "Ansichten", "Selected monster": "Ausgewähltes Monster", "FRUIT SHOP": "FRUCHT SHOP", "Fruit shop": "Frucht Shop", "The shop gets a random new selection of fruit every time a new world map starts. Sold out fruit says \"Not in stock\".": "Der Shop bekommt jedes Mal, wenn eine neue Welt Karte beginnt, eine neue zufällige Fruchtauswahl. Ausverkaufte Früchte zeigen „Ausverkauft“.", "Not in stock": "Ausverkauft", "ZONE 1 · NOOB ISLAND": "ZONE 1 · ANFÄNGER INSEL", "ZONE 2 · PLANET NAMEK": "ZONE 2 · PLANET NAMEK", "ZONE 3 · THE MOON": "ZONE 3 · DER MOND", "Restart world": "Welt neu starten", "RELICS (this run)": "RELIKTE (diese Runde)", "Your eggs": "Monster Eier", "Your monsters": "Deine Monster", "Eggs and monsters": "Eier und Monster", "Basic": "Simpel", "Light": "Hell", "Dark": "Dunkel", "Neutral monster": "schlüpft Neutral", "Hatches positive": "schlüpft mit guter Energie", "Hatches negative": "schlüpft mit böser Energie", "Hatch": "Schlüpfen", "Slap your monster": "Monster ohrfeigen", "Eggs are rare. Win boss races on the World map to earn more. Hatching asks you first, and feeding an egg uses it up too.": "Eier sind selten. Gewinne Bossrennen auf der Welt Karte, um mehr zu bekommen. Beim Schlüpfen wirst du vorher gefragt, und ein Ei zu füttern verbraucht es auch.", "Tester tools": "Testerwerkzeuge", "+1 of each egg": "+1 von jedem Ei", "+3 Light DNA of every animal": "+3 Leichte DNA von jedem Tier", "+50 coins": "+50 Gold", "Alignment": "Ausrichtung", "Stats": "Statuswerte", "The + buttons are testing cheats. DNA raises these for real.": "Die +-Knöpfe sind Test-Cheats. DNA erhöht diese Werte richtig.", "Fruit basket": "Fruchtkorb", "Drag a fruit onto your monster to feed it. Fruit raises Love.": "Ziehe eine Frucht auf dein Monster, um es zu füttern. Früchte erhöhen die Liebe.", "Feed an egg": "Fütter ein Ei", "Each egg moves alignment a little, and it gets harder near the ends. Holy and devilish looks need many eggs. The full aura is very hard to reach.": "Jedes Ei verschiebt die Ausrichtung ein wenig, und nahe den Enden wird es schwerer. Heilige und teuflische Looks brauchen viele Eier. Die volle Aura ist sehr schwer zu erreichen.", "Evolve with DNA": "Entwickle mit DNA", "Open Soul Link": "Seelenverbindungen", "Every 10 points in a stat unlocks 1 Soul point (max 5) for each animal that uses that stat. The Dragon needs all four stats at 20, 40, 60, 80 and 100. Equip Souls in the Soul Link menu to change your monster's look. Souls are equipment capacity, never spent.": "Alle 10 Punkte in einem Wert schalten 1 Seelenpunkt (max. 5) für jedes Tier frei, das diesen Wert nutzt. Der Drache braucht alle vier Werte auf 20, 40, 60, 80 und 100. Rüste Seelen in den Seelenverbindungen-Menü aus, um den Look deines Monsters zu ändern. Seelen sind Ausrüstungskapazität und werden nie verbraucht.", "Auto-dress": "Automatisch anziehen", "Remove all": "Alles ablegen", "Tap a glowing node at the bottom to choose where to go. Each race leans on one skill and drops that skill's DNA. You have": "Tippe unten auf einen leuchtenden Punkt, um deinen Weg zu wählen. Jedes Rennen setzt auf eine Fähigkeit und liefert die DNA dieser Fähigkeit. Du hast", "Pick your path": "Wähle deinen Weg", "Tap a glowing node at the bottom to choose where to go. Each race leans on one skill and drops that skill's DNA. You have 3 lives: finishing outside the top 3 costs one.": "Tippe unten auf einen leuchtenden Punkt, um deinen Weg zu wählen. Jedes Rennen setzt auf eine Fähigkeit und liefert die DNA dieser Fähigkeit. Du hast 3 Leben: Außerhalb der Top 3 zu landen kostet eins.", "lives: finishing outside the top 3 costs one.": "Leben: Außerhalb der Top 3 zu landen kostet eins.", "Music": "Musik", "Sound effects": "Soundeffekte", "Testing cheats (shows tester tools and +1 stat buttons)": "Test-Cheats (zeigt Testerwerkzeuge und +1-Wert-Knöpfe)", "Delete all data and start over": "Alle Daten löschen und neu anfangen", "Delete all data?": "Alle Daten löschen?", "Delete everything": "Alles löschen", "This deletes every monster, egg, DNA, coin and your current run. It cannot be undone.": "Das löscht jedes Monster, Ei, jede DNA, Gold und deinen aktuellen Lauf. Das kann nicht rückgängig gemacht werden.", "Language": "Sprache", "Fresh start! Welcome back.": "Neuanfang! Willkommen zurück.", "Wait until the current action finishes": "Warte, bis die aktuelle Aktion beendet ist", "Press a key...": "Taste drücken …", "Shift": "Umschalt", "Space": "Leertaste", "Angelic": "Engelhaft", "Holy": "Heilig", "Cheerful": "Fröhlich", "Neutral": "Neutral", "Grumpy": "Mürrisch", "Unholy": "Unheilig", "Devilish": "Teuflisch", "Run": "Laufen", "Climb": "Klettern", "Swim": "Schwimmen", "Fly": "Fliegen", "Stamina": "Ausdauer", "run": "Laufen", "climb": "Klettern", "swim": "Schwimmen", "fly": "Fliegen", "Run race": "Laufen", "Climb race": "Klettern", "Swim race": "Schwimmen", "Fly race": "Fliegen", "Boss race": "Boss", "Mixed race (2 skills)": "Gemischtes Rennen (2 Fähigkeiten)", "Mixed race (3 skills)": "Gemischtes Rennen (3 Fähigkeiten)", "Boss": "Boss", "BOSS": "BOSS", "RACE": "RENNEN", "REST": "SCHLAFEN", "CHEST": "TRUHE", "EVENT": "EVENT", "FINISH": "ZIEL", "START": "START", "SECTION": "ABSCHNITT", "Treasure chest": "Schatztruhe", "Chest": "Truhe", "Relic event": "Relikt Event", "Resting spot": "Schlafplatz", "Rest (+1 life)": "Schlafen (+1 Leben)", "Lives": "Leben", "Relics": "Relikte", "Love": "Liebe", "Hate": "Hass", "love": "Liebe", "Love and hate": "Liebe und Hass", "COINS": "GOLD", "coins": "Gold", "coin": "Gold", "DNA": "DNA", "Fruit": "Frucht", "Eggs": "Eier", "egg": "Ei", "Egg": "Ei", "EGG": "EI", "Basic egg": "Basis-Ei", "Light egg": "Licht-Ei", "Dark egg": "Dunkel-Ei", "Light Egg": "Helles Ei", "Dark Egg": "Dunkles Ei", "Hatches a neutral monster.": "Lässt ein neutrales Monster schlüpfen.", "Hatches a positive monster. Feeding it pushes alignment toward Light.": "Lässt ein positives Monster schlüpfen. Es zu füttern schiebt die Ausrichtung Richtung Licht.", "Hatches a negative monster. Feeding it pushes alignment toward Dark.": "Lässt ein negatives Monster schlüpfen. Es zu füttern schiebt die Ausrichtung Richtung Dunkel.", "Hatches a positive monster": "Schlüpft mit guter Energie", "Hatches a negative monster": "Schlüpft mit böser Energie", "boss drop · shop 100 coins": "Boss-Beute · Shop 100 Gold", "Normal": "Normal", "Hard": "Schwer", "Very hard": "Sehr schwer", "Extreme": "Extrem", "Boss difficulty": "Boss Schwierigkeit", "Heavy": "Schwer", "Medium": "Mittel", "common": "gewöhnlich", "rare": "selten", "epic": "episch", "legendary": "legendär", "Legendary": "Legendär", "green": "grün", "blue": "blau", "purple": "lila", "Single DNA": "Einzel-DNA", "Two-stat mix": "Zwei-Werte-Mix", "Three-stat mix": "Drei-Werte-Mix", "Legendary ·": "Legendär ·", "Souls unlocked": "Seelen freigeschaltet", "equipped": "ausgerüstet", "available": "verfügbar", "Equipped": "Ausgerüstet", "of 6 slots": "von 6 Plätzen", "Souls available": "Seelen verfügbar", "No Souls yet": "Noch keine Seelen", "reach 10 in a stat": "erreiche 10 in einem Statuswert", "Animal Souls": "Tierseelen", "Animal DNA": "Tier-DNA", "(Soul Link: every 10 points = 1 Soul, max 5)": "(Seelenverbindungen: alle 10 Punkte = 1 Seele, max. 5)", "(race rewards)": "(Rennbelohnungen)", "(shop, feed to raise love)": "(Shop, füttern erhöht Liebe)", "(last for one run)": "(halten einen Lauf lang)", "Empty": "Leer", "Locked": "Gesperrt", "LOCKED": "GESPERRT", "UNLOCKED": "FREIGESCHALTET", "Cleared": "Abgeschlossen", "cleared": "abgeschlossen", "locked": "gesperrt", "Unknown Soul": "Unbekannte Seele", "All used": "Alle belegt", "Remove": "Ablegen", "Equip": "Ausrüsten", "Use": "Nutzen", "Feed": "Füttern", "Buy": "Kaufen", "Release": "Freilassen", "Hatch it": "Schlüpfen lassen", "Keep the egg": "Ei behalten", "Yes, slap it": "Ja, ohrfeigen", "No, I am sorry": "Nein, tut mir leid", "Slap your monster?": "Monster ohrfeigen?", "Not now": "Jetzt nicht", "Start race": "Rennen starten", "Start Over": "Neu beginnen", "Go to Namek": "Weiter nach Namek", "Fly to the Moon": "Zum Mond fliegen", "Race results": "Rennergebnisse", "Mini race results": "Mini-Rennen-Ergebnisse", "Out of lives": "Keine Leben mehr", "Love lost": "Liebe verloren", "Restart the world map?": "Welt Karte neu starten?", "Namek cleared!": "Namek geschafft!", "Noob Island cleared!": "Anfänger Insel geschafft!", "You beat the game!": "Du hast das Spiel geschlagen!", "Noob Island": "Anfänger Insel", "Namek": "Namek", "Moon": "Mond", "Planet Namek": "Planet Namek", "the Moon": "zum Mond", "Tester items added": "Testgegenstände hinzugefügt", "Go!": "Los!", "GO!": "LOS!", "READY": "BEREIT", "Flying through!": "Im Flug!", "Keeping pace": "Hält Schritt", "STRUGGLING": "KÄMPFT", "CLIMB THE WALL!": "KLETTERE DIE WAND HOCH!", "Nice": "Schön", "Rex (rival)": "Rex (Rivale)", "(rival)": "(Rivale)", "Dash cooldown": "Dash-Abklingzeit", "Dash:": "Dash:", "Nitro (hold):": "Nitro (halten):", "Resting": "Rasten", "Rolo": "Rolo", "Rabbit": "Hase", "Gorilla": "Gorilla", "Dolphin": "Delfin", "Eagle": "Adler", "Mountain Goat": "Bergziege", "Tiger": "Tiger", "Pegasus": "Pegasus", "Frog": "Frosch", "Bat": "Fledermaus", "Penguin": "Pinguin", "Bear": "Bär", "Griffin": "Greif", "Duck": "Ente", "Flying Squirrel": "Flughörnchen", "Dragon": "Drache", "Stamina Injector": "Ausdauer-Injektor", "Ears": "Ohren", "Face": "Gesicht", "Arms": "Arme", "Wings": "Flügel", "Feet": "Füße", "Bat Claw Feet": "Fledermaus-Krallenfüße", "Bat Claws": "Fledermauskrallen", "Bat Fur Chest": "Fledermaus-Fellbrust", "Bat Nose and Fangs": "Fledermausnase und Fangzähne", "Bat Wings": "Fledermausflügel", "Bear Claws": "Bärenkrallen", "Bear Muzzle": "Bärenschnauze", "Bear Paws": "Bärentatzen", "Big Bat Ears": "Große Fledermausohren", "Black-and-White Penguin Belly": "Schwarz-weißer Pinguinbauch", "Dolphin Flippers": "Delfinflossen", "Dolphin Side Fins": "Delfin-Seitenflossen", "Dolphin Snout": "Delfinschnauze", "Dolphin Tail Flukes": "Delfin-Schwanzflosse", "Dragon Claws": "Drachenkrallen", "Dragon Horns": "Drachenhörner", "Dragon Snout and Fangs": "Drachenschnauze und Fangzähne", "Dragon Talons": "Drachenklauen", "Duck Bill": "Entenschnabel", "Duck Feather Tufts": "Entenfeder-Büschel", "Duck Feathered Arms": "Gefiederte Entenarme", "Duck Neck Ring": "Enten-Halsring", "Duck Wings": "Entenflügel", "Eagle Beak": "Adlerschnabel", "Eagle Feather Chest": "Adler-Federbrust", "Eagle Feather Tufts": "Adlerfeder-Büschel", "Eagle Talons": "Adlerklauen", "Eagle Wings": "Adlerflügel", "Feathered Eagle Arms": "Gefiederte Adlerarme", "Feathered Pegasus Forelegs": "Gefiederte Pegasus-Vorderbeine", "Fluffy Bear Chest": "Flauschige Bärenbrust", "Fluffy Rabbit Chest": "Flauschige Hasenbrust", "Fluffy Squirrel Chest": "Flauschige Hörnchenbrust", "Flying Squirrel Gliding Membrane": "Flughörnchen-Gleithaut", "Frog Eye Bulges": "Froschaugen-Wölbungen", "Frog Throat Sac": "Frosch-Kehlsack", "Furry Goat Arms": "Pelzige Ziegenarme", "Gliding Squirrel Arms": "Gleithörnchen-Arme", "Goat Ears": "Ziegenohren", "Goat Hooves": "Ziegenhufe", "Goat Horns and Beard": "Ziegenhörner und Bart", "Gorilla Chest": "Gorillabrust", "Gorilla Feet": "Gorillafüße", "Griffin Claws": "Greifenkrallen", "Griffin Feather Ears": "Greifen-Federohren", "Griffin Talons": "Greifenklauen", "Griffin Wings": "Greifenflügel", "Heavy Gorilla Jaw": "Schwerer Gorillakiefer", "Legendary Dragon Scales": "Legendäre Drachenschuppen", "Legendary Dragon Wings": "Legendäre Drachenflügel", "Lion Fur Chest": "Löwenfell-Brust", "Long Rabbit Ears": "Lange Hasenohren", "Muscular Gorilla Arms": "Muskulöse Gorillaarme", "Pegasus Coat": "Pegasus-Fell", "Pegasus Ears": "Pegasus-Ohren", "Pegasus Forelock": "Pegasus-Stirnlocke", "Pegasus Hooves": "Pegasus-Hufe", "Pegasus Wings": "Pegasus-Flügel", "Penguin Beak": "Pinguinschnabel", "Penguin Feather Tufts": "Pinguinfeder-Büschel", "Penguin Feet": "Pinguinfüße", "Penguin Flippers": "Pinguinflossen", "Rabbit Feet": "Hasenfüße", "Rabbit Muzzle": "Hasenschnauze", "Rabbit Paws": "Hasenpfoten", "Round Bear Ears": "Runde Bärenohren", "Round Gorilla Ears": "Runde Gorillaohren", "Round Squirrel Ears": "Runde Hörnchenohren", "Smooth Dolphin Belly": "Glatter Delfinbauch", "Squirrel Feet": "Hörnchenfüße", "Squirrel Muzzle": "Hörnchenschnauze", "Sticky Frog Hands": "Klebrige Froschhände", "Tiger Claws": "Tigerkrallen", "Tiger Ears": "Tigerohren", "Tiger Muzzle and Fangs": "Tigerschnauze und Fangzähne", "Tiger Paws": "Tigerpfoten", "Tiger Stripes": "Tigerstreifen", "Webbed Duck Feet": "Entenschwimmfüße", "Webbed Frog Feet": "Froschschwimmfüße", "Wide Frog Mouth": "Breites Froschmaul", "Mountain Goat Pickaxe": "Bergziegen-Spitzhacke", "Apple": "Apfel", "Banana": "Banane", "Strawberry": "Erdbeere", "Orange": "Orange", "Grapes": "Trauben", "Watermelon": "Wassermelone", "Peach": "Pfirsich", "Pineapple": "Ananas", "Mango": "Mango", "Dragonfruit": "Drachenfrucht", "Dragon Ball": "Dragon Ball", "Monkey King Staff": "Affenkönig Stab", "Moonstone": "Mondstein", "Swift Sneakers": "Flinke Sneaker", "Grappling Gloves": "Enterhandschuhe", "Flipper Fins": "Schwimmflossen", "Feathered Cap": "Federkappe", "Cloudstep Anklet": "Wolkenschritt-Fußkettchen", "Wind Runner's Staff": "Stab des Windläufers", "Skyhawk Feather": "Himmelsfalken-Feder", "Shadow Scroll": "Schattenrolle", "Stinky Beans": "Stinkbohnen", "Champion's Crest": "Champion-Wappen", "Bottomless Lungs": "Bodenlose Lungen", "Storm Cloud Charm": "Sturmwolken-Amulett", "Robo Arms": "Roboterarme", "Gale Gust Charm": "Sturmböen-Amulett", "Tidal Trident": "Gezeiten-Dreizack", "+3 run": "+3 Laufen", "+3 climb": "+3 Klettern", "+3 swim": "+3 Schwimmen", "+3 fly": "+3 Fliegen", "+6 run": "+6 Laufen", "+6 climb": "+6 Klettern", "+6 swim": "+6 Schwimmen", "+6 fly": "+6 Fliegen", "+6 to run, climb, swim and fly": "+6 auf Laufen, Klettern, Schwimmen und Fliegen", "+3 seconds of nitro": "+3 Sekunden Nitro", "Your dash is 10% faster in Fly sections (+20% instead of +10%)": "Dein Dash ist in Flug-Abschnitten 10 % schneller (+20 % statt +10 %)", "Climbing sections use your run stat, like a wall-running ninja": "Kletterabschnitte nutzen deinen Laufwert, wie ein Wände hochrennender Ninja", "Every 5s a gas cloud slows racers behind you by 20% for 1s": "Alle 5 s verlangsamt eine Gaswolke Rennfahrer hinter dir 1 s lang um 20 %", "Each dash zaps every NPC: 20% slow for 2s": "Jeder Dash elektrisiert alle Gegner: 20 % langsamer für 2 s", "Climbing: your dash cooldown resets every time you enter a Climb section": "Klettern: Deine Dash-Abklingzeit wird bei jedem Kletterabschnitt zurückgesetzt", "While you fly, a gust refills your nitro: every second in a Fly section gives back 0.5s of nitro": "Beim Fliegen füllt eine Böe dein Nitro auf: Jede Sekunde in einem Flugabschnitt gibt 0,5 s Nitro zurück", "Namek boss, when you finish 1st. +5 to run, climb, swim and fly. No love.": "Namek-Boss, wenn du Erster wirst. +5 auf Laufen, Klettern, Schwimmen und Fliegen. Keine Liebe.", "Noob Island boss, when you finish 1st. +5 Run. No love.": "Anfänger Insel Boss, wenn du Erster wirst. +5 Laufen. Keine Liebe.", "Moon boss, when you finish 1st. +10 Fly. No love.": "Mond-Boss, wenn du Erster wirst. +10 Fliegen. Keine Liebe.", "Dropped by every boss win. +1 stamina = +1 second of nitro (stamina max 8 = 10 seconds).": "Fällt bei jedem Boss-Sieg. +1 Ausdauer = +1 Sekunde Nitro (Ausdauer max. 8 = 10 Sekunden).", "Stamina is already maxed (8 = 10 seconds of nitro).": "Die Ausdauer ist schon am Maximum (8 = 10 Sekunden Nitro).", "· boss reward, +1 stamina (max 8)": "· Boss-Belohnung, +1 Ausdauer (max. 8)", "(half each)": "(je zur Hälfte)", "A small see-through heart floats above the head from 40 love, and a bigger one from 80. Every 10 love cuts your dash cooldown by 5% (half at 100). Hearts float around your monster from 50 love.": "Ein kleines durchsichtiges Herz schwebt ab 40 Liebe über dem Kopf, ab 80 ein größeres. Alle 10 Liebe senken deine Dash-Abklingzeit um 5 % (halbiert bei 100). Ab 50 Liebe schweben Herzen um dein Monster.", "Love goes from -100 to 100. Every 10 hate makes the dash cooldown 5% longer. Slapping your monster costs 5 love. A lost race costs 1 love and losing the whole world costs 2 more. Nothing else lowers it. At -40 a purple broken heart floats above your monster, at -50 a purple aura surrounds it.": "Liebe reicht von -100 bis 100. Alle 10 Hass machen die Dash-Abklingzeit 5 % länger. Dein Monster zu ohrfeigen kostet 5 Liebe. Ein verlorenes Rennen kostet 1 Liebe, und die ganze Welt zu verlieren kostet 2 weitere. Nichts anderes senkt sie. Bei -40 schwebt ein lila gebrochenes Herz über deinem Monster, bei -50 umgibt es eine lila Aura.", "Only lost races and lost worlds lower love. Feed fruit to raise it again.": "Nur verlorene Rennen und verlorene Welten senken die Liebe. Füttere Früchte, um sie wieder zu erhöhen.", "You lost a race: -1 love.": "Du hast ein Rennen verloren: -1 Liebe.", "You lost the whole world: -2 more love on top of the lost race.": "Du hast die ganze Welt verloren: -2 weitere Liebe zusätzlich zum verlorenen Rennen.", "It is upset with you.": "Es ist sauer auf dich.", "Your monster is upset: a broken heart floats above its head.": "Dein Monster ist verärgert: Ein gebrochenes Herz schwebt über seinem Kopf.", "Your monster hates you. A purple aura surrounds it. Feed it fruit to win it back.": "Dein Monster hasst dich. Eine lila Aura umgibt es. Füttere es mit Früchten, um es zurückzugewinnen.", "A big heart floats above its head and hearts float around it!": "Ein großes Herz schwebt über seinem Kopf und Herzen schweben um es herum!", "A small heart floats above its head. Hearts around it start at 50 love.": "Ein kleines Herz schwebt über seinem Kopf. Herzen um es herum beginnen bei 50 Liebe.", "A heart appears above its head at 40 love. Losing races lowers love: -1 per lost race, -2 more when you lose the whole world.": "Bei 40 Liebe erscheint ein Herz über seinem Kopf. Verlorene Rennen senken die Liebe: -1 pro verlorenem Rennen, -2 weitere, wenn du die ganze Welt verlierst.", "Hearts float around your monster!": "Herzen schweben um dein Monster!", "Needs": "Benötigt", "at 10": "bei 10", "at 10 each": "bei je 10", "at 20 each": "bei je 20", "per Soul, up to 5.": "pro Seele, bis zu 5.", "Raises": "Erhöht", "Light +1, Medium +2, Heavy +3.": "Leicht +1, Mittel +2, Schwer +3.", "No DNA yet. Win races on the World map to earn it.": "Noch keine DNA. Gewinne Rennen auf der Welt Karte, um welche zu bekommen.", "None yet. Find them in chests and relic events.": "Noch keine. Finde sie in Truhen und Relikt Events.", "Some coins and a small chance of a low-level relic.": "Etwas Gold und eine kleine Chance auf ein schwaches Relikt.", "The last rest before the boss. Regain 1 life, or race a short one-skill mini race for DNA (1st Heavy, 2nd Medium, 3rd Light).": "Die letzte Rast vor dem Boss. Erhalte 1 Leben zurück oder fahre ein kurzes Ein-Fähigkeiten-Mini-Rennen um DNA (1. Schwer, 2. Mittel, 3. Leicht).", "A tough race over all 4 terrains against 5 rivals, with a named rival. First clear gives a glory reward. Hard versions can drop rare eggs.": "Ein hartes Rennen über alle 4 Geländearten gegen 5 Rivalen, mit einem benannten Rivalen. Der erste Sieg gibt eine Ruhmesbelohnung. Schwere Versionen können seltene Eier fallen lassen.", "A tough race over all 4 terrains against 5 rivals, with a named rival.": "Ein hartes Rennen über alle 4 Geländearten gegen 5 Rivalen, mit einem benannten Rivalen.", "First clear gives a glory reward. Hard versions can drop rare eggs.": "Der erste Sieg gibt eine Ruhmesbelohnung. Schwere Versionen können seltene Eier fallen lassen.", "The Namek boss can drop a Dragon Ball!": "Der Namek-Boss kann eine Drachenkugel fallen lassen!", "The Moon boss is the final challenge.": "Der Mond-Boss ist die letzte Herausforderung.", "Choose 1 of 3 relics. Mostly green (common), sometimes blue (rare) and very rarely purple (epic). Relics last this run only.": "Wähle 1 von 3 Relikten. Meist grün (gewöhnlich), manchmal blau (selten) und sehr selten lila (episch). Relikte halten nur diesen Lauf.", "Choose 1 relic. It lasts for this run.": "Wähle 1 Relikt. Es hält diesen Lauf.", "No new relics left. You found 20 coins instead.": "Keine neuen Relikte mehr. Du hast stattdessen 20 Gold gefunden.", "You rested and regained 1 life.": "Du hast gerastet und 1 Leben zurückbekommen.", "You rested. Lives are already full.": "Du hast gerastet. Die Leben sind schon voll.", "Drop the fruit right on your monster!": "Lass die Frucht direkt auf dein Monster fallen!", "The garden is full. Release a monster first.": "Der Garten ist voll. Lass zuerst ein Monster frei.", "Hatch a": "Lass ein", "Say hi to": "Sag Hallo zu", "New: Soul Link! Open it to dress your monster with the Souls it has unlocked.": "Neu: Seelenverbindungen! Öffne sie, um dein Monster mit den freigeschalteten Seelen einzukleiden.", "Open Soul Link to equip it.": "Öffne die Seelenverbindungen, um sie auszurüsten.", "You have": "Du hast", "In stock:": "Vorrätig:", "owned": "im Besitz", "have": "hast", "free": "frei", "Dot": "Dot", "Tier": "Stufe", "TIER": "STUFE", "tier": "Stufe", "Take a rest, or race a": "Mach eine Rast oder fahre stattdessen ein", "mini race": "Mini-Rennen", "instead. Mini races are half as long and 100% one skill. 1st place wins 1 Heavy DNA of that skill, 2nd a Medium one and 3rd a Light one. Nothing below 3rd. You never lose a life in a mini race, but you do not regain one either.": ". Mini-Rennen sind halb so lang und zu 100 % eine Fähigkeit. Platz 1 gewinnt 1 Schwere DNA dieser Fähigkeit, Platz 2 eine Mittlere und Platz 3 eine Leichte. Unter Platz 3 gibt es nichts. In einem Mini-Rennen verlierst du nie ein Leben, bekommst aber auch keins zurück.", "Rest": "Schlafen", "Mini race": "Mini-Rennen", "Mini": "Mini", "1st Heavy (+3) · 2nd Medium (+2) · 3rd Light (+1)": "1. Schwer (+3) · 2. Mittel (+2) · 3. Leicht (+1)", "This throws away your current path, lives and relics and builds a brand new map. Your monsters, eggs, DNA, coins and fruit stay. The fruit shop also gets a new random stock.": "Das wirft deinen aktuellen Weg, deine Leben und Relikte weg und baut eine ganz neue Karte. Deine Monster, Eier, DNA, Gold und Früchte bleiben. Der Shop bekommt außerdem einen neuen zufälligen Bestand.", "Start in:": "Starten in:", "any world you have unlocked.": "jeder Welt, die du freigeschaltet hast.", "Noob Island.": "Anfänger Insel.", "Your run ended. You keep your monsters, DNA, coins, eggs and fruit, but your relics are gone.": "Dein Lauf ist zu Ende. Du behältst deine Monster, DNA, Gold, Eier und Früchte, aber deine Relikte sind weg.", "You beat the island boss! A portal opens to": "Du hast den Inselboss besiegt! Ein Portal öffnet sich nach", "You keep your lives and relics. The fruit shop restocks.": "Du behältst deine Leben und Relikte. Der Shop füllt sich neu auf.", "You also found the Monkey King Staff!": "Du hast auch den Affenkönig-Stab gefunden!", "Feed it to a monster for +5 Run.": "Füttere ihn einem Monster für +5 Laufen.", "You beat the Namek boss": "Du hast den Namek-Boss besiegt", "and found a Dragon Ball! Feed it to a monster for +5 Run, Climb, Swim and Fly.": "und eine Drachenkugel gefunden! Füttere sie einem Monster für +5 Laufen, Klettern, Schwimmen und Fliegen.", "A rocket is ready to fly to": "Eine Rakete ist bereit, zu fliegen:", "You found the Moonstone!": "Du hast den Mondstein gefunden!", "Feed it to a monster for +10 Fly.": "Füttere ihn einem Monster für +10 Fliegen.", "You conquered the Moon and finished every world that exists so far. Zones 4 to 6 are coming later. Your monsters, DNA, coins, eggs and fruit are all kept.": "Du hast den Mond erobert und jede bisher existierende Welt abgeschlossen. Die Zonen 4 bis 6 kommen später. Deine Monster, DNA, Gold, Eier und Früchte bleiben alle erhalten.", "Glory reward!": "Ruhmesbelohnung!", "First boss clear.": "Erster Boss-Sieg.", "1st place relic:": "Relikt für Platz 1:", "No rewards.": "Keine Belohnungen.", "Rewards:": "Belohnungen:", "Top 3!": "Top 3!", "Outside the top 3, so you lose a life.": "Außerhalb der Top 3, du verlierst also ein Leben.", "Are you sure? A magic glove will slap": "Bist du sicher? Ein magischer Handschuh wird", "and knock it on its butt.": "ohrfeigen und es auf den Hintern werfen.", "It loses": "Es verliert", "5 love": "5 Liebe", ", but you get": ", aber du bekommst", "+5 coins": "+5 Gold", "-5 love": "-5 Liebe", "Are you sure? This uses up the egg and a new": "Bist du sicher? Das verbraucht das Ei, und ein neues", "monster hatches. You cannot get the egg back.": "Monster schlüpft. Du bekommst das Ei nicht zurück.", "You could also keep it and feed it to a monster you already have.": "Du kannst es auch behalten und einem Monster füttern, das du schon hast.", "Choose Ears Soul": "Ohren-Seele wählen", "No new relics left.": "Keine neuen Relikte mehr.", "Took": "Genommen:", "went back to the wild": "ist in die Wildnis zurückgekehrt", "Bought 1": "1 gekauft:", "loves you less now:": "liebt dich jetzt weniger:", "forgives you a little.": "verzeiht dir ein wenig.", "is so happy! Hearts float around now.": "ist so glücklich! Jetzt schweben Herzen um es herum.", "shakes it off. Love": "schüttelt es ab. Liebe", "loved the": "liebte die", "ate the": "hat die/den gegessen:", "dash cooldown now": "Dash-Abklingzeit jetzt", "for testing": "zum Testen", "Add 1": "+1", "Tester": "Tester", "Dash": "Dash", "Nitro": "Nitro", "-2 more love": "-2 weitere Liebe", "You lost a race:": "Du hast ein Rennen verloren:", "You lost the whole world:": "Du hast die ganze Welt verloren:", "on top of the lost race.": "zusätzlich zum verlorenen Rennen.", ". You keep your lives and relics.": ". Du behältst deine Leben und Relikte.", "Each DNA raises stats. Reach 10, 20, 30... in a stat to unlock Soul points, then equip them in Soul Link.": "Jede DNA erhöht Werte. Erreiche 10, 20, 30 … in einem Wert, um Seelenpunkte freizuschalten, und rüste sie dann in den Seelenverbindungen aus.", "1 life": "1 Leben", "Climb sections are a vertical wall straight up. Your monster runs by itself.": "Kletterabschnitte sind eine senkrechte Wand nach oben. Dein Monster läuft von allein.", "Hold nitro": "Nitro halten", "to burst ahead while your nitro tank lasts (it never refills unless a relic helps). Rivals use up to 2 seconds of nitro but never dash.": "für einen Spurt nach vorn, solange dein Nitrotank reicht (er füllt sich nie wieder auf, außer ein Relikt hilft). Rivalen nutzen bis zu 2 Sekunden Nitro, aber nie Dash.", "Tap dash": "Dash antippen", "Finished": "Im Ziel", "Climb sections": "Kletterabschnitte", "[change]": "[ändern]", "  [change]": "  [ändern]", "basic": "Basis", "light": "Licht", "dark": "Dunkel", "The fruit shop restocks.": "Der Shop füllt sich neu auf.", "Do you really want to let": "Willst du", "go back to the wild?": "wirklich in die Wildnis zurückschicken?", "This cannot be undone. Its stats, Souls and DNA are gone for good.": "Das kann nicht rückgängig gemacht werden. Statuswerte, Seelen und DNA sind für immer weg.", "No, keep it": "Nein, behalten", "Yes, release": "Ja, freilassen", "Do you really want to punish": "Willst du", "? A magic glove will slap it and knock it on its butt.": " wirklich bestrafen? Ein magischer Handschuh gibt ihm einen Klaps und haut es auf den Po.", "Yes, punish": "Ja, bestrafen", "You": "Du", "Ausverkauft": "Ausverkauft", "MONSTER GARDEN": "MONSTER GARTEN", "Monster Garden": "Monster Garten", "Codex": "Codex", "Language · Sprache": "Language · Sprache", "Choose your language · Wähle deine Sprache": "Choose your language · Wähle deine Sprache", "Naughty!": "Unartig!", "BRUSH": "PINSEL", "Drag to rotate · Pinch to zoom · Tap your monster": "Ziehen zum Drehen · Zwei Finger zum Zoomen · Tippe dein Monster an", "Cherry Brush": "Kirsch Pinsel", "Orange Brush": "Orange Pinsel", "Honey Brush": "Honig Pinsel", "Lemon Brush": "Zitronen Pinsel", "Lime Brush": "Limetten Pinsel", "Mint Brush": "Minz Pinsel", "Aqua Brush": "Aqua Pinsel", "Sky Brush": "Himmel Pinsel", "Blue Brush": "Blau Pinsel", "Violet Brush": "Violett Pinsel", "Magenta Brush": "Magenta Pinsel", "Rose Brush": "Rosé Pinsel", "COLOR BRUSHES · always in stock · 50 coins each": "FARB PINSEL · immer auf Lager · je 50 Gold", "Chest ": "Brust", "Chest​": "Brust"};
+var DEALN={"King": "König", "Angelic": "Engel", "Devilish": "Teuflisch", "Beast": "Beast", "Cheerful": "Heiter", "Happy": "Happy", "Light": "Lichtwesen", "Holy": "Heilig", "Grumpy": "Muffelig", "Annoyed": "Genervt", "Dark": "Dunkelwesen", "Unholy": "Böse", "Neutral": "Neutral"};
+var DECOL={"Cherry": "Kirschrot", "Orange": "Orange", "Honey": "Honiggelb", "Lemon": "Zitronengelb", "Lime": "Limettengrün", "Mint": "Minzgrün", "Aqua": "Aqua", "Sky": "Himmelblau", "Blue": "Blau", "Violet": "Violett", "Magenta": "Magenta", "Rose": "Rosé"};
+var DEBAD={have:1,free:1,Use:1,Nice:1,Mini:1,Rest:1,Dot:1,tier:1,TIER:1,Tier:1,Tester:1,owned:1,Escape:1,Rolo:1,Mango:0,hold:1,tap:1,available:1,locked:1,equipped:1,cleared:1,egg:1,coin:1,green:1,blue:1,purple:1,Boss:1,Equipped:1,Light:0};
+var DEKEYS=Object.keys(DE).filter(function(k){return k.length>=3&&!DEBAD[k]}).sort(function(a,b){return b.length-a.length});
+var DEFRAG=null;
+function deFrag(){
+  if(DEFRAG)return DEFRAG;
+  var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\\/-]/g,'\\$&')};
+  DEFRAG=new RegExp(DEKEYS.map(function(k){var l=/^[A-Za-z]/.test(k)?'(?<![A-Za-z])':'',r=/[A-Za-z]$/.test(k)?'(?![A-Za-z])':'';return l+esc(k)+r}).join('|'),'g');
+  return DEFRAG;
+}
+function ordDe(n){return n+'.'}
+function trStat(s){return DE[s]||s}
+var STEM={Run:'Lauf',Climb:'Kletter',Swim:'Schwimm',Fly:'Flug',run:'Lauf',climb:'Kletter',swim:'Schwimm',fly:'Flug'};
+var DERULES=[
+ [/^♪ Now playing: (.+?)( \(music is off in Options\))?$/,function(m){return '♪ Jetzt läuft: '+({'Sunny Stroll':'Sonniger Spaziergang','Pond Breeze':'Teich Brise','Hammock Nap':'Hängematten Nickerchen','Picnic Bounce':'Picknick Hüpfer'}[m[1]]||m[1])+(m[2]?' (Musik ist in den Optionen aus)':'')}],
+ [/^(.+) likes it! \((\d)\/4\)$/,function(m){return m[1]+' mag das! ('+m[2]+'/4)'}],
+ [/^(.+) wants more! \((\d)\/4\)$/,function(m){return m[1]+' will mehr! ('+m[2]+'/4)'}],
+ [/^(.+) became BEAST! Fluffy monkey hair!$/,function(m){return m[1]+' wurde zum BEAST! Flauschiges Affenhaar!'}],
+ [/^(.+) became KING! Golden circlet!$/,function(m){return m[1]+' wurde zum KÖNIG! Goldener Stirnreif!'}],
+ [/^(.+) got a new color: (\w+)!$/,function(m){return m[1]+' hat eine neue Farbe: '+(DECOL[m[2]]||m[2])+'!'}],
+ [/^(?:Feed|Use) (.+) on your monster, (\d+) owned$/,function(m,t){return t(m[1])+' an dein Monster geben, '+m[2]+' im Besitz'}],
+ [/^Release (.+)\?$/,function(m){return m[1]+' freilassen?'}],
+ [/^(\d+)(?:st|nd|rd|th) You$/,function(m){return m[1]+'. Du'}],
+ [/^Souls unlocked (\d+) · equipped (\d+) · available (\d+)$/,function(m){return 'Seelen freigeschaltet '+m[1]+' · ausgerüstet '+m[2]+' · verfügbar '+m[3]}],
+ [/^Equipped (\d+) of 6 slots · (\d+) Souls? available$/,function(m){return 'Ausgerüstet '+m[1]+' von 6 Slots · '+m[2]+' Seelen verfügbar'}],
+ [/^\((\d+)% (All|Fly \+ Swim|Run \+ Climb) Boost\)$/,function(m){return '('+m[1]+'% '+({All:'Alle Werte','Fly + Swim':'Fliegen + Schwimmen','Run + Climb':'Laufen + Klettern'})[m[2]]+' Boost)'}],
+ [/^([+-]?[\d.]+) · (\w+)$/,function(m,t){return m[1]+' · '+(DEALN[m[2]]||t(m[2]))}],
+ [/^Paints (?:a|your) monster (\w+)$/,function(m){return 'Färbt dein Monster '+(DECOL[m[1]]||m[1])}],
+ [/^You have (\d+)$/,function(m){return 'Im Besitz '+m[1]}],
+ [/^ZONE (\d) · (.+)$/,function(m){return 'ZONE '+m[1]+' · '+({'NOOB ISLAND':'ANFÄNGER INSEL','PLANET NAMEK':'PLANET NAMEK','THE MOON':'DER MOND'}[m[2]]||m[2])}],
+ [/^(\d+) equipped · (\d+) free$/,function(m){return m[1]+' ausgerüstet · '+m[2]+' frei'}],
+ [/^(Run|Climb|Swim|Fly) x(\d+) \((\d+)%\) · your (Run|Climb|Swim|Fly) ([\d.]+)$/,function(m,t){return t(m[1])+' x'+m[2]+' ('+m[3]+' %) · dein '+t(m[4])+' '+m[5]}],
+ [/^\s*for a short boost every ([\d.]+) seconds( \(love bonus!\)| \(hate penalty\))?\.$/,function(m){return ' für einen kurzen Schub alle '+m[1]+' Sekunden'+(m[2]?(m[2].indexOf('love')>0?' (Liebesbonus!)':' (Hass-Malus)'):'')+'.'}],
+ [/^(.+) mini race$/,function(m,t){return 'Mini-'+t(m[1]+' race')}],
+ [/^Boss race · (Normal|Hard|Very hard|Extreme)$/,function(m,t){return 'Bossrennen · '+t(m[1])}],
+ [/^Feed (light|medium|heavy) (.+) DNA, (\d+) owned$/,function(m,t){return t(m[2])+'-DNA ('+({light:'leicht',medium:'mittel',heavy:'schwer'})[m[1]]+') füttern, '+m[3]+' im Besitz'}],
+ [/^Feed (.+) DNA, (\d+) owned$/,function(m,t){return t(m[1])+'-DNA füttern, '+m[2]+' im Besitz'}],
+ [/^((?:Run|Climb|Swim|Fly)(?: and (?:Run|Climb|Swim|Fly))+) race$/,function(m,t){return 'Gemischtes Rennen: '+m[1].split(' and ').map(t).join(' + ')}],
+ [/^((?:RUN|CLIMB|SWIM|FLY)(?:\+(?:RUN|CLIMB|SWIM|FLY))*)$/,function(m){var M={RUN:'LAUF',CLIMB:'KLET',SWIM:'SCHW',FLY:'FLUG'};return m[1].split('+').map(function(x){return M[x]}).join('+')}],
+ [/^(\d+) coins$/,function(m){return m[1]+' Gold'}],
+ [/^(\d+) COINS$/,function(m){return m[1]+' GOLD'}],
+ [/^([+-]\d+) love$/,function(m){return m[1]+' Liebe'}],
+ [/^\+(\d+) (run|climb|swim|fly)$/,function(m){return '+'+m[1]+' '+trStat(m[2])}],
+ [/^\+(\d+) (Run|Climb|Swim|Fly|Stamina)$/,function(m){return '+'+m[1]+' '+trStat(m[2])}],
+ [/^Tier (\d+) · \+(\d+) love$/,function(m){return 'Stufe '+m[1]+' · +'+m[2]+' Liebe'}],
+ [/^tier (\d+) · (\d+) coins$/,function(m){return 'Stufe '+m[1]+' · '+m[2]+' Gold'}],
+ [/^TIER (\d+)$/,function(m){return 'STUFE '+m[1]}],
+ [/^Buy (.+) for (\d+) coins$/,function(m,t){return t(m[1])+' für '+m[2]+' Gold kaufen'}],
+ [/^Buy · (\d+) coins$/,function(m){return 'Kaufen · '+m[1]+' Gold'}],
+ [/^Feed (.+) to your monster, (\d+) owned$/,function(m,t){return t(m[1])+' an dein Monster verfüttern, '+m[2]+' im Besitz'}],
+ [/^You have (\d+) · In stock: (\d+)$/,function(m){return 'Im Besitz '+m[1]+' · Auf Lager '+m[2]}],
+ [/^have (\d+)$/,function(m){return 'im Besitz '+m[1]}],
+ [/^(\d+) on · (\d+) free$/,function(m){return m[1]+' ausgerüstet · '+m[2]+' frei'}],
+ [/^Add 1 (\w+) for testing$/,function(m,t){return '+1 '+t(m[1])+' zum Testen'}],
+ [/^Release (.+)$/,function(m){return m[1]+' freilassen'}],
+ [/^Choose (.+) Soul$/,function(m,t){return t(m[1])+'-Seele wählen'}],
+ [/^(.+), (available|locked|cleared)$/,function(m,t){return t(m[1])+', '+({available:'verfügbar',locked:'gesperrt',cleared:'abgeschlossen'})[m[2]]}],
+ [/^(Run|Climb|Swim|Fly) race · (.+)$/,function(m,t){return t(m[1]+' race')+' · '+t(m[2])}],
+ [/^(.+ \+ .+) race · (.+)$/,function(m,t){return 'Gemischtes Rennen: '+t(m[1])+' · '+t(m[2])}],
+ [/^Boss race · (.+)$/,function(m,t){return 'Bossrennen · '+t(m[1])}],
+ [/^(.+) Soul$/,function(m,t){return t(m[1])+'-Seele'}],
+ [/^(.+) DNA$/,function(m,t){return t(m[1])+'-DNA'}],
+ [/^Hatch a (.+) egg\?$/,function(m,t){return t(m[1])+'-Ei schlüpfen lassen?'}],
+ [/^(\w+) monster · hatched from a (\w+) egg$/,function(m,t){return (DEALN[m[1]]||t(m[1]))+' Monster · geschlüpft vom '+({basic:'simplen',light:'hellen',dark:'dunklen'}[m[2]]||m[2])+' Ei'}],
+ [/^(\w+) · born (\w+)$/,function(m,t){return (DEALN[m[1]]||t(m[1]))+' · geboren '+({basic:'simpel',light:'hell',dark:'dunkel'}[m[2]]||m[2])}],
+ [/^Neutral monster · hatched from a (\w+) egg$/,function(m,t){return 'Neutral · geschlüpft aus einem '+t(m[1])+'-Ei'}],
+ [/^Needs (.+?) at (\d+)( each)?( per Soul, up to 5\.)?$/,function(m,t){var s=m[1].split(' + ').map(t).join(' + ');return 'Benötigt '+s+': '+(m[3]?'je ':'')+m[2]+(m[4]?' pro Seele, bis zu 5.':'')}],
+ [/^A live side-view race\. About 60% of the track is (\w+) sections and 40% is random other terrain, so your other stats matter too\. Drops are random DNA, with the best odds for (\w+) DNA\. Top 3 earns rewards, and placing lower costs a life\.$/,function(m,t){return 'Ein Live-Rennen in der Seitenansicht. Etwa 60 % der Strecke sind '+(STEM[m[1]]||t(m[1]))+'-Abschnitte und 40 % zufälliges anderes Gelände, deine anderen Werte zählen also auch. Die Beute ist zufällige DNA, mit den besten Chancen auf '+t(m[2])+'-DNA. Die Top 3 bekommen Belohnungen, und ein schlechterer Platz kostet ein Leben.'}],
+ [/^A mixed race\. About 90% of the track is (.+) sections and 10% is random terrain\. Drops are random DNA, with the best odds for (.+) DNA\. (.+) rivals are stronger\. Top 3 earns rewards, and placing lower costs a life\.$/,function(m,t){return 'Ein gemischtes Rennen. Etwa 90 % der Strecke sind '+m[1].split(', ').map(function(x){return STEM[x]||t(x)}).join('/')+'-Abschnitte und 10 % zufälliges Gelände. Die Beute ist zufällige DNA, mit den besten Chancen auf '+m[2].split(', ').map(t).join(', ')+'-DNA. Die Rivalen in '+(m[3]==='Noob'?'der Anfänger Insel':t(m[3]))+' sind stärker. Die Top 3 bekommen Belohnungen, und ein schlechterer Platz kostet ein Leben.'}],
+ [/^You finished (\d+)(?:st|nd|rd|th) of 6\.$/,function(m){return 'Du bist '+m[1]+'. von 6 geworden.'}],
+ [/^Rewards: (.+)\.$/,function(m,t){return 'Belohnungen: '+m[1].split(', ').map(function(x){
+    var q;
+    if(q=x.match(/^(\d+) x (.+) DNA \((\w+)\)$/))return q[1]+' x '+t(q[2])+'-DNA ('+({light:'leicht',medium:'mittel',heavy:'schwer'})[q[3]]+')';
+    if(q=x.match(/^(\d+) x (.+) DNA$/))return q[1]+' x '+t(q[2])+'-DNA';
+    if(q=x.match(/^1 x (.+) egg$/))return '1 x '+t(q[1])+'-Ei';
+    if(q=x.match(/^(\d+) coins$/))return q[1]+' Gold';
+    if(q=x.match(/^1 x (.+)$/))return '1 x '+t(q[1]);
+    return t(x)}).join(', ')+'.'}],
+ [/^1st place relic:$/,function(){return 'Relikt für Platz 1:'}],
+ [/^(You won!|Top 3!) Reward: 1 (Light|Medium|Heavy) (.+) DNA\.$/,function(m,t){return (m[1]==='You won!'?'Gewonnen!':'Top 3!')+' Belohnung: 1 '+({Light:'Leichte',Medium:'Mittlere',Heavy:'Schwere'})[m[2]]+' '+t(m[3])+'-DNA.'}],
+ [/^No reward this time\. The rest spot is used up\.$/,function(){return 'Diesmal keine Belohnung. Der Schlafplatz ist aufgebraucht.'}],
+ [/^(.+) ate the (.+)! (.*)$/,function(m,t){return m[1]+' hat '+t(m[2])+' gegessen! '+t(m[3])}],
+ [/^(.+) loved the (.+)! Love (-?\d+)(?: · dash cooldown now ([\d.]+)s)?$/,function(m,t){return m[1]+' liebte '+t(m[2])+'! Liebe '+m[3]+(m[4]?' · Dash-Abklingzeit jetzt '+m[4]+' s':'')}],
+ [/^(.+) is so happy! Hearts float around now\.$/,function(m){return m[1]+' ist so glücklich! Jetzt schweben Herzen um es herum.'}],
+ [/^(.+) forgives you a little\.$/,function(m){return m[1]+' verzeiht dir ein wenig.'}],
+ [/^(.+) shakes it off\. Love (-?\d+)$/,function(m){return m[1]+' schüttelt es ab. Liebe '+m[2]}],
+ [/^(.+) ate (.+) DNA · (.+)$/,function(m,t){return m[1]+' hat '+t(m[2])+'-DNA gegessen · '+m[3].split(', ').map(t).join(', ')}],
+ [/^(.+) feels (brighter|darker|calmer) · (.+)$/,function(m,t){return m[1]+' fühlt sich '+({brighter:'heller',darker:'dunkler',calmer:'ruhiger'})[m[2]]+' · '+t(m[3])}],
+ [/^(.+) became (.+)!$/,function(m,t){var w=m[2][0]+m[2].slice(1).toLowerCase();return m[1]+' wurde '+(DEALN[w]||t(w)).toUpperCase()+'!'}],
+ [/^(.+) unlocked (.+)! Open Soul Link to equip it\.$/,function(m,t){return m[1]+' hat '+t(m[2])+' freigeschaltet! Öffne das Seelenverbindungen, um sie auszurüsten.'}],
+ [/^Say hi to (.+)!$/,function(m){return 'Sag Hallo zu '+m[1]+'!'}],
+ [/^Bought 1 (.+)$/,function(m,t){return '1 '+t(m[1])+' gekauft'}],
+ [/^Took (.+)$/,function(m,t){return t(m[1])+' genommen'}],
+ [/^(.+) went back to the wild$/,function(m){return m[1]+' ist in die Wildnis zurückgekehrt'}],
+ [/^(.+) map created\. The fruit shop restocked!$/,function(m,t){return 'Karte '+t(m[1])+' erstellt. Der Shop wurde aufgefüllt!'}],
+ [/^(.+) loves you less now: (-?\d+) → (-?\d+)\.( It is upset with you\.)?$/,function(m){return m[1]+' liebt dich jetzt weniger: '+m[2]+' → '+m[3]+'.'+(m[4]?' Es ist sauer auf dich.':'')}],
+ [/^(\w+) · speed ([\d.]+)$/,function(m,t){return t(m[1])+' · Tempo '+m[2]}],
+ [/^ · speed ([\d.]+)$/,function(m){return ' · Tempo '+m[1]}],
+ [/^Your (Run|Climb|Swim|Fly) ([\d.]+) · (.+)$/,function(m,t){return 'Dein '+t(m[1])+' '+m[2]+' · '+t(m[3])}],
+ [/^Dash cooldown ([\d.]+)s \(every 10 love: -5%, down to 3\.0s at 100\. Every 10 hate: \+5%, up to 9\.0s at -100\)\. (.+)$/,function(m,t){return 'Dash-Abklingzeit '+m[1]+' s (alle 10 Liebe: -5 %, bis zu 3,0 s bei 100. Alle 10 Hass: +5 %, bis zu 9,0 s bei -100). '+t(m[2])}],
+ [/^Dash cooldown ([\d.]+)s$/,function(m){return 'Dash-Abklingzeit '+m[1]+' s'}],
+ [/^(.+) · dash cooldown now ([\d.]+)s$/,function(m){return m[1]+' · Dash-Abklingzeit jetzt '+m[2]+' s'}],
+ [/^(\d+)(?:st|nd|rd|th)$/,function(m){return m[1]+'.'}],
+ [/^(\d+)(?:st|nd|rd|th) (\w+) (.+)$/,function(m,t){return m[1]+'. '+t(m[2])+' '+t(m[3])}],
+ [/^Pick (.+)$/,function(m,t){return 'Wähle '+t(m[1])}]
+];
+var trCache={};
+function tr(s){
+  if(LANG!=='de'||!s)return s;
+  var c=trCache[s];if(c!==undefined)return c;
+  var m0=s.match(/^(\s*)([\s\S]*?)(\s*)$/),lead=m0[1],core=m0[2],trail=m0[3],out;
+  if(!core){return trCache[s]=s}
+  if(DE.hasOwnProperty(core))out=DE[core];
+  else{
+    var hit=null;
+    for(var i=0;i<DERULES.length&&!hit;i++){var m=core.match(DERULES[i][0]);if(m)hit=DERULES[i][1](m,trSub)}
+    out=hit!==null?hit:core.replace(deFrag(),function(x){return DE[x]!==undefined?DE[x]:x});
+  }
+  out=lead+out+trail;
+  if(Object.keys(trCache).length>4000)trCache={};
+  return trCache[s]=out;
+}
+function trSub(s){return tr(s)}
+var NODEMAP=new WeakMap(),ATTRS=['aria-label','title','data-tip','placeholder'],langBusy=false;
+function xText(n){
+  var pe=n.parentNode;if(pe&&pe.closest&&pe.closest('[data-notr]'))return;
+  if(pe&&pe.getAttribute&&pe.getAttribute('data-de')!=null){var rq=NODEMAP.get(n)||{};if(!rq.en||n.data!==rq.de)rq.en=n.data;rq.lang=LANG;rq.de=LANG==='de'?pe.getAttribute('data-de'):rq.en;NODEMAP.set(n,rq);if(n.data!==rq.de)n.data=rq.de;return}
+  var rec=NODEMAP.get(n);
+  if(rec&&n.data===rec.de&&rec.lang===LANG)return;
+  var en=(rec&&n.data===rec.de)?rec.en:n.data;
+  if(!rec)rec={};rec.en=en;rec.lang=LANG;rec.de=LANG==='de'?tr(en):en;NODEMAP.set(n,rec);
+  if(n.data!==rec.de)n.data=rec.de;
+}
+function xAttr(el,a){
+  var v=el.getAttribute(a);if(v==null)return;
+  var key='__en_'+a,cur=el[key];
+  if(cur&&cur.de===v&&cur.lang===LANG)return;
+  var en=(cur&&cur.de===v)?cur.en:v,de=LANG==='de'?tr(en):en;
+  el[key]={en:en,de:de,lang:LANG};if(v!==de)el.setAttribute(a,de);
+}
+function xWalk(n){
+  if(n.nodeType===3){xText(n);return}
+  if(n.nodeType!==1)return;
+  if(n.hasAttribute('data-notr'))return;
+  var tg=n.tagName;if(tg==='SCRIPT'||tg==='STYLE'||tg==='TEXTAREA')return;
+  for(var i=0;i<ATTRS.length;i++)if(n.hasAttribute(ATTRS[i]))xAttr(n,ATTRS[i]);
+  if(tg==='CANVAS')return;
+  for(var c=n.firstChild;c;c=c.nextSibling)xWalk(c);
+}
+var langObs=null;
+function startLangObs(){
+  if(langObs)return;
+  langObs=new MutationObserver(function(ms){
+    if(langBusy)return;langBusy=true;
+    try{ms.forEach(function(m){
+      if(m.type==='characterData'){if(m.target.parentNode&&!/^(SCRIPT|STYLE)$/.test(m.target.parentNode.tagName))xText(m.target)}
+      else if(m.type==='attributes')xAttr(m.target,m.attributeName);
+      else m.addedNodes.forEach(xWalk)})}catch(e){}
+    langBusy=false;
+  });
+  langObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+}
+function setLang(l){
+  LANG=l==='de'?'de':'en';
+  try{localStorage.setItem('cng-lang',LANG);localStorage.setItem('cng-lang-chosen','1')}catch(e){}
+  if(state&&state.opts){state.opts.lang=LANG;state.opts.langChosen=true}
+  document.documentElement.lang=LANG;
+  langBusy=true;try{xWalk(document.body)}catch(e){}langBusy=false;
+  startLangObs();
+}
+function langChosen(){try{return !!localStorage.getItem('cng-lang-chosen')||!!(state&&state.opts&&state.opts.langChosen)}catch(e){return !!(state&&state.opts&&state.opts.langChosen)}}
+function initLang(){
+  var l='en';try{l=localStorage.getItem('cng-lang')||(state&&state.opts&&state.opts.lang)||'en'}catch(e){l=(state&&state.opts&&state.opts.lang)||'en'}
+  LANG=l==='de'?'de':'en';document.documentElement.lang=LANG;
+  langBusy=true;try{xWalk(document.body)}catch(e){}langBusy=false;startLangObs();
+  if(!langChosen())setTimeout(function(){openLangMenu(true)},400);
+}
+
+var FLAG_EN='<svg viewBox="0 0 60 30" width="54" height="27" aria-hidden="true"><clipPath id="fgb"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><path d="M0,0v30h60v-30z" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" clip-path="url(#fgb)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg>';
+var FLAG_DE='<svg viewBox="0 0 5 3" width="45" height="27" aria-hidden="true"><path d="M0,0h5v1h-5z" fill="#000"/><path d="M0,1h5v1h-5z" fill="#DD0000"/><path d="M0,2h5v1h-5z" fill="#FFCE00"/></svg>';
+function openLangMenu(force){
+  var box=document.createElement('div');box.setAttribute('data-notr','1');box.className='langpick';
+  box.innerHTML='<p>Choose your language · Wähle deine Sprache</p><div class="langbtns"><button type="button" data-lang="en">'+FLAG_EN+'<b>English</b></button><button type="button" data-lang="de">'+FLAG_DE+'<b>Deutsch</b></button></div>';
+  box.querySelectorAll('[data-lang]').forEach(function(b){if(b.dataset.lang===LANG&&langChosen())b.classList.add('on');b.addEventListener('click',function(){setLang(b.dataset.lang);try{save()}catch(e){}closeModal();try{renderList();renderPanel();renderShop()}catch(e){}try{if(state.run)renderMap()}catch(e){}})});
+  openModal('Language · Sprache',box,force?[]:[{l:'Close',go:1}]);
+}
+
+/* ---------- end language ---------- */
 function start(d){
-  load(d);applyCheats();drawMapBg(1);mapW=1;drawShopBg();buildLegend(1);
+  load(d);pickSong(state.opts.song||0);initLang();applyCheats();drawMapBg(1);mapW=1;drawShopBg();buildLegend(1);
   mountMonster(state.monsters[state.sel],1);
   renderList();renderPanel();resize();
   cur.hop();
   if(!state.soulSeen&&state.monsters.some(function(m){return soulTotals(m).total>0})){pulseSoul();setTimeout(function(){toast('New: Soul Link! Open it to dress your monster with the Souls it has unlocked.')},1400)}
   requestAnimationFrame(frame);
 }
-window.__cng={renderPanel:renderPanel,alignBoost:alignBoost,get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished,rewardsFor:rewardsFor,bossCostumes:bossCostumes,fullSet:fullSet};
+window.__cng={juke:juke,camera:camera,tr:tr,setLang:setLang,renderPanel:renderPanel,alignBoost:alignBoost,get cur(){return cur},genRun:genRun,get state(){return state},swap:function(rec){cur.dispose();mountMonster(rec,1)},mk:createMonster,setMode:setMode,renderMap:renderMap,newWorld:newWorld,restock:restock,SOULS:SOULS,SOUL_ORDER:SOUL_ORDER,SLOTS:SLOTS,doEquip:doEquip,syncSouls:syncSouls,openSoul:openSoul,autoDress:autoDress,canEquip:canEquip,useDNA:useDNA,addMat:addMat,startNode:startNode,get R(){return R},get job(){return job},icon:icon,dnaIcon:dnaIcon,raceFinished:raceFinished,rewardsFor:rewardsFor,bossCostumes:bossCostumes,fullSet:fullSet};
 if(hot&&hot.ready)hot.ready(function(d){start(d)});else start(null);
 })();
 </script>
